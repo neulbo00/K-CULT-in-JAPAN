@@ -161,7 +161,7 @@ def main():
     for page in fetch(token,VENUE_DB):
         if page.get("archived") or page.get("in_trash"): continue
         p=page.get("properties",{})
-        required=["장소명","장소 유형","위치 검증 상태","지도 표시","위도","경도","개별 일정"]
+        required=["장소명","장소 유형","위치 검증 상태","지도 표시","위도","경도","개별 일정","권역","도도부현","시구정촌","공식 주소","공식 사이트","주소 출처 URL","좌표 확인 출처 URL","좌표 기준","정규화 상태","검색명·별칭","원문 표기 예시"]
         require_properties(p,required,"Venue")
         def venue_prop(name): return value(p.get(name,{}))
         linked_schedules=venue_prop("개별 일정")
@@ -169,23 +169,26 @@ def main():
         lat=venue_prop("위도"); lng=venue_prop("경도")
         map_visible=venue_prop("지도 표시") is True
         verification=str(venue_prop("위치 검증 상태") or "").strip()
-        if map_visible and (verification!="검증 완료" or not isinstance(lat,(int,float)) or not isinstance(lng,(int,float))):
-            raise RuntimeError("Venue map visibility requires verified coordinates: "+str(venue_prop("장소명")))
+        normalized=str(venue_prop("정규화 상태") or "").strip()
+        address=str(venue_prop("공식 주소") or "").strip()
+        coordinate_source=str(venue_prop("좌표 확인 출처 URL") or "").strip()
+        if map_visible and (verification!="검증 완료" or normalized!="정규화 완료" or not address or not coordinate_source or not isinstance(lat,(int,float)) or not isinstance(lng,(int,float))):
+            raise RuntimeError("Venue map visibility requires a normalized venue, verified address, coordinate source and valid coordinates: "+str(venue_prop("장소명")))
         item={
             "name":str(venue_prop("장소명") or "").strip(),
             "type":str(venue_prop("장소 유형") or "").strip(),
             "region":str(venue_prop("권역") or "").strip(),
             "prefecture":str(venue_prop("도도부현") or "").strip(),
             "city":str(venue_prop("시구정촌") or "").strip(),
-            "address":str(venue_prop("공식 주소") or "").strip(),
+            "address":address,
             "lat":lat if isinstance(lat,(int,float)) else None,
             "lng":lng if isinstance(lng,(int,float)) else None,
             "officialSite":str(venue_prop("공식 사이트") or "").strip(),
             "addressSource":str(venue_prop("주소 출처 URL") or "").strip(),
-            "coordinateSource":str(venue_prop("좌표 확인 출처 URL") or "").strip(),
+            "coordinateSource":coordinate_source,
             "coordinateBasis":str(venue_prop("좌표 기준") or "").strip(),
             "verification":verification,
-            "normalized":str(venue_prop("정규화 상태") or "").strip(),
+            "normalized":normalized,
             "mapVisible":map_visible,
             "aliases":str(venue_prop("검색명·별칭") or "").strip(),
             "rawLabel":str(venue_prop("원문 표기 예시") or "").strip(),
