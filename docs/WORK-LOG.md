@@ -182,3 +182,10 @@
 - Notion API를 이용한 실시간 재동기화는 사용자의 Windows 로컬 .env 및 인증 환경에서만 실행 가능하므로 이번 변경 과정에서 실행하지 않았다.
 - 지도 GeoJSON의 브라우저 렌더링과 실제 데스크톱·모바일 화면 검수는 공개 배포 후 별도 확인이 필요하다.
 
+### PR #7 반영 및 자동 검증 결과
+- PR #7: https://github.com/neulbo00/K-CULT-in-JAPAN/pull/7
+- Squash merge 완료: `2cb5af15f3ce6861d10d1e33b14c34ccce8aa989`.
+- PR 검증 workflow run `46465479345`: Python 문법 검사, 공개 데이터 검증, 프런트엔드 검사 모두 성공.
+- 병합 후 main에서 index.html, sync_notion.py, README, .gitignore, 검증 스크립트 및 문서 파일 반영을 재확인.
+- PR 병합 후 GitHub Pages 배포 완료 여부와 실제 브라우저 렌더링은 이 검증 도구에서 직접 확인할 수 없어 미확인으로 유지. Actions 배포 기록과 실제 사이트 표시를 별도로 확인해야 함.
+
