@@ -268,3 +268,13 @@
 - index.html 인라인 JavaScript 구문 및 DOM 참조 검증 통과.
 - PR은 Draft 상태로 유지. Windows 로컬 Notion 동기화에서 venue_data.js 생성 및 Relation 정합성 확인 후 병합한다.
 - GitHub Pages 공개 사이트에는 아직 반영하지 않았다.
+
+
+### 2차 공식 주소·좌표 후보 수집
+- 東京ドーム: 공식 Tokyo Dome City Access 페이지 주소 및 Google Maps 임베드 중심 좌표 후보 기록. 35.7043444495875, 139.75451132931522.
+- 京セラドーム大阪: 공식 Kyocera Dome Access 페이지 주소 및 Google Maps 임베드 중심 좌표 후보 기록. 34.669527480442525, 135.47381451523134.
+- 横浜アリーナ: 공식 Yokohama Arena Access 페이지 주소 및 Google Maps 임베드 중심 좌표 후보 기록. 35.50883524892065, 139.61795501835616.
+- Zepp DiverCity (TOKYO): 공식 Zepp Access 페이지 주소 및 Google Maps 임베드 중심 좌표 후보 기록. 35.625046180207555, 139.77326461555324. 표기 변형 후보 2개는 중복 상태로 유지.
+- 네 시설 모두 좌표는 공식 지도 임베드 중심이며 시설 중심 또는 대표 출입구 기준으로 최종 검증되기 전까지 지도 표시를 끈다.
+- 공식 출처: https://www.tokyo-dome.co.jp/access/index.html / https://www.kyoceradome-osaka.jp/access/ / https://www.yokohama-arena.co.jp/access/ / https://www.zepp.co.jp/hall/divercity/
+- 누적 위치 상태: 미수집 153개 / 주소 확인 1개 / 좌표 후보 8개 / 검증 완료 0개. 지도 표시 활성화 0개.
