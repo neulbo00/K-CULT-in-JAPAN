@@ -129,12 +129,14 @@ body{
 .type-guide div{display:grid;grid-template-columns:82px 1fr;gap:8px;font-size:10px;line-height:1.5}
 .type-guide b{color:var(--soft);font-weight:600}
 .type-guide span{color:var(--muted)}
+#schedule .archive-mode-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 #schedule .status-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 #schedule .status-filter{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 12px;font-size:10px}
 #schedule .status-filter[aria-pressed=true]{background:rgba(93,145,223,.13);border-color:rgba(93,145,223,.48);color:var(--blue-soft)}
 .event{grid-template-columns:78px minmax(0,1fr)}
 .event-date{font-size:11px}
 .event-extra{font-size:10px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.event-context{font-size:10px;color:var(--soft);margin-top:5px;overflow-wrap:anywhere}
 .event-source{display:inline-block;color:var(--blue-soft);font-size:10px;margin-top:6px}
 .event-status{display:inline-block;font-size:9px;padding:1px 6px;border-radius:4px;margin-right:6px;border:1px solid var(--line);color:var(--muted)}
 .event-status.upcoming{color:#9fc6ff;border-color:#315f9e;background:rgba(49,95,158,.13)}
@@ -189,7 +191,7 @@ body{
    <label class="period-field">조회 기간<select id="period-preset"><option value="2026" selected>2026년</option><option value="2025">2025년</option><option value="2027">2027년</option><option value="all">전체 기간</option><option value="custom">직접 설정</option></select></label>
    <label class="period-field">시작일<input id="period-start" type="date" value="2026-01-01"></label>
    <label class="period-field">종료일<input id="period-end" type="date" value="2026-12-31"></label>
-   <div class="period-help">통계는 공연 시작일 기준, 일정 목록은 공연 기간이 선택 기간과 겹치는 이벤트를 표시합니다.</div>
+   <div class="period-help">통계·이벤트 기록은 이벤트 시작일, 공연 일정·지도는 개별 공연일 기준으로 표시합니다.</div>
   </div>
   <div class="stats">
    <article class="card"><div class="stat-label">PERIOD EVENTS <span class="accent">●</span></div><div class="stat-value" id="total">---</div><div class="stat-foot">공연 시작일이 선택 기간에 포함된 건수</div></article>
@@ -236,11 +238,12 @@ body{
  </section>
 
  <section id="schedule">
-  <div class="section-head"><div><div class="kicker">05 / Schedule</div><h2>공연·이벤트 아카이브</h2><p id="schedule-note">선택한 기간의 과거·진행 중·예정 이벤트</p></div><div class="kicker">SEARCH / FILTER</div></div>
+  <div class="section-head"><div><div class="kicker">05 / Schedule</div><h2>공연 일정 / 이벤트 기록</h2><p id="schedule-note">선택한 기간의 실제 공연 일정</p></div><div class="kicker">SEARCH / FILTER</div></div>
+  <div class="archive-mode-filters" id="archive-mode-filters"></div>
   <div class="status-filters" id="status-filters"></div>
-  <div class="toolbar"><input id="search" class="search" type="search" placeholder="아티스트·이벤트명·프로모터 검색" aria-label="일정 검색"><div class="filters" id="filters"></div><div class="filters" id="category-filters"></div></div>
+  <div class="toolbar"><input id="search" class="search" type="search" placeholder="아티스트·이벤트명·프로모터·공연장 검색" aria-label="일정 검색"><div class="filters" id="filters"></div><div class="filters" id="category-filters"></div></div>
   <div class="events" id="events"></div>
-  <p class="disclaimer" id="archive-note">Notion 마스터 DB의 전체 이벤트 데이터를 기준으로 표시합니다. 날짜가 없는 이벤트는 기간별 통계와 일정 목록에서 제외됩니다.</p>
+  <p class="disclaimer" id="archive-note">공연 일정 모드는 Notion 「일본 한류 공연 일정」 DB의 노출대상=true 개별 일정만 표시합니다. 이벤트 기록 모드는 「일본 한류 이벤트」 마스터의 시작일 기준으로 표시하며, 마스터의 날짜 범위는 실제 회차 목록이 아닌 이벤트 대표 기간입니다.</p>
  </section>
 </main>
 <footer class="wrap footer"><span>© NEULBO / K-CULT IN JAPAN</span><span>DATA SOURCE · NOTION HALLYU EVENT DATABASE</span></footer>
@@ -254,7 +257,7 @@ body{
  var $=function(id){return document.getElementById(id);},today=D.generatedAt;
  var fmt=function(n){return Number(n||0).toLocaleString("ko-KR");};
  var dateLabel=function(s){return s?s.replace(/-/g,"."):"날짜 미등록";};
- var start="2026-01-01",end="2026-12-31",status="전체",typeFilter="전체",catFilter="전체",query="";
+ var start="2026-01-01",end="2026-12-31",status="전체",typeFilter="전체",catFilter="전체",query="",archiveMode="공연 일정";
  var typeNames=["이벤트","콘서트","팬미팅","팬콘","페스티벌","쇼케이스","기타","문화행사","전시/체험","시사회"];
  var catNames=["K-POP","K-Drama","K-Music","K-Culture","K-Lifestyle","K-Content","미분류"];
  var typeDesc={"이벤트":"앨범 발매·프로모션·특전 등 일반 행사","콘서트":"가수·뮤지션의 라이브 공연","팬미팅":"아티스트와 팬의 만남 중심 행사","팬콘":"공연과 팬미팅 요소를 결합한 행사","페스티벌":"복수 출연자 또는 프로그램 중심 축제","쇼케이스":"신곡·앨범·아티스트 소개 무대","기타":"위 유형에 명확히 속하지 않는 항목","문화행사":"한국 문화 교류 및 체험 행사","전시/체험":"전시·팝업·체험형 행사","시사회":"영화·영상 콘텐츠 상영 행사"};
@@ -321,44 +324,121 @@ body{
  function makeButtons(id,items,selected,handler,klass){
   var root=$(id);root.replaceChildren();items.forEach(function(t){var b=document.createElement("button");b.type="button";b.className=klass;b.textContent=t;b.setAttribute("aria-pressed",String(t===selected));b.addEventListener("click",function(){handler(t);});root.appendChild(b);});
  }
- function scheduleEventsInRange(){
-  return D.events.filter(function(e){
-   if(!e.start||e.start>end)return false;
-   var eventEnd=e.end||e.start;
-   return eventEnd>=start;
+ function scheduleDateInRange(item){
+  var itemStart=item.date||"",itemEnd=item.dateEnd||itemStart;
+  return !!itemStart&&itemStart<=end&&itemEnd>=start;
+ }
+ function scheduleStatusOf(item){
+  var raw=item.status||"";
+  if(raw==="취소"||raw==="연기"||raw==="변경"||raw==="종료")return raw;
+  if(!item.date)return raw||"미분류";
+  var itemEnd=item.dateEnd||item.date;
+  if(item.date>today)return "예정";
+  if(itemEnd>=today)return "진행 중";
+  return "종료";
+ }
+ function scheduleStatusKey(item){
+  var s=scheduleStatusOf(item);
+  return s==="예정"?"upcoming":s==="진행 중"?"ongoing":s==="종료"?"past":"other";
+ }
+ function archiveRowsInRange(){
+  if(archiveMode==="이벤트 기록"){
+   return D.events.filter(function(event){return event.start&&event.start>=start&&event.start<=end;}).map(function(event){
+    return {
+     kind:"event",
+     name:event.name||"",
+     eventName:"",
+     date:event.start||"",
+     dateEnd:event.end||"",
+     start:event.start||"",
+     end:event.end||"",
+     time:"",
+     venue:"",
+     type:event.type||"",
+     category:event.category||"",
+     artist:event.artist||"",
+     promoter:event.promoter||"",
+     source:event.source||"",
+     statusLabel:statusOf(event),
+     certainty:"",
+     pageUrl:"",
+     eventUrl:event.pageUrl||""
+    };
+   });
+  }
+  return scheduleData.filter(scheduleDateInRange).map(function(item){
+   var master=eventByPageKey[notionPageKey(item.eventUrl)]||eventByName[item.eventName]||{};
+   return {
+    kind:"schedule",
+    name:item.name||item.eventName||master.name||"",
+    eventName:item.eventName||master.name||"",
+    date:item.date||"",
+    dateEnd:item.dateEnd||"",
+    time:item.time||"",
+    venue:item.venue||"",
+    type:master.type||"",
+    category:item.category||master.category||"",
+    artist:master.artist||"",
+    promoter:master.promoter||"",
+    source:item.source||master.source||"",
+    status:item.status||"",
+    statusLabel:scheduleStatusOf(item),
+    certainty:item.certainty||"",
+    pageUrl:item.pageUrl||"",
+    eventUrl:item.eventUrl||""
+   };
   });
  }
+ function renderArchiveModeButtons(){
+  makeButtons("archive-mode-filters",["공연 일정","이벤트 기록"],archiveMode,function(v){
+   archiveMode=v;status="전체";typeFilter="전체";catFilter="전체";
+   renderArchiveModeButtons();renderFilterButtons();renderSchedule();
+  },"status-filter");
+ }
  function renderFilterButtons(){
-  var rows=scheduleEventsInRange(),types=counts(rows,"type").map(function(x){return x[0];}),cats=counts(rows,"category").map(function(x){return x[0];});
-  makeButtons("status-filters",["전체","예정","진행 중","종료"],status,function(v){status=v;renderFilterButtons();renderSchedule();},"status-filter");
+  var rows=archiveRowsInRange(),types=counts(rows,"type").map(function(x){return x[0];}),cats=counts(rows,"category").map(function(x){return x[0];});
+  makeButtons("status-filters",["전체","예정","진행 중","종료","변경","연기","취소"],status,function(v){status=v;renderFilterButtons();renderSchedule();},"status-filter");
   makeButtons("filters",["전체"].concat(types),typeFilter,function(v){typeFilter=v;renderFilterButtons();renderSchedule();},"filter");
   makeButtons("category-filters",["전체"].concat(cats),catFilter,function(v){catFilter=v;renderFilterButtons();renderSchedule();},"filter");
  }
  function renderSchedule(){
-  var all=scheduleEventsInRange(),list=all.filter(function(e){
-   var matchStatus=status==="전체"||statusOf(e)===status;
-   var matchType=typeFilter==="전체"||e.type===typeFilter;
+  var all=archiveRowsInRange(),list=all.filter(function(e){
+   var matchStatus=status==="전체"||e.statusLabel===status;
+   var matchType=typeFilter==="전체"||(typeFilter==="미분류"?!e.type:e.type===typeFilter);
    var matchCat=catFilter==="전체"||(e.category||"미분류")===catFilter;
-   var hay=(e.name+" "+e.artist+" "+e.promoter+" "+e.type+" "+e.category).toLowerCase();
+   var hay=[e.name,e.eventName,e.artist,e.promoter,e.venue,e.type,e.category].join(" ").toLowerCase();
    return matchStatus&&matchType&&matchCat&&(!query||hay.indexOf(query.toLowerCase())!==-1);
   });
-  list.sort(function(a,b){return a.start.localeCompare(b.start)||a.name.localeCompare(b.name);});
+  list.sort(function(a,b){return a.date.localeCompare(b.date)||a.time.localeCompare(b.time)||a.name.localeCompare(b.name);});
   $("events").replaceChildren();
-  $("schedule-note").textContent="기간 내 "+fmt(all.length)+"건 중 "+fmt(list.length)+"건 표시 · 과거·진행 중·예정 포함";
-  if(!list.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="검색 조건에 맞는 이벤트가 없습니다."; $("events").appendChild(empty);return;}
+  var unit=archiveMode==="공연 일정"?"개별 공연 일정":"이벤트 기록";
+  $("schedule-note").textContent=unit+" "+fmt(all.length)+"건 중 "+fmt(list.length)+"건 표시 · "+(archiveMode==="공연 일정"?"실제 공연일 기준":"이벤트 시작일 기준");
+  $("archive-note").textContent=archiveMode==="공연 일정"
+   ?"공연 일정 모드: Notion 「일본 한류 공연 일정」 DB의 노출대상=true 레코드만 표시합니다. 한 행은 개별 일정 한 건이며, 공연일이 선택 기간과 겹치면 포함됩니다."
+   :"이벤트 기록 모드: Notion 「일본 한류 이벤트」 마스터의 시작일이 선택 기간에 포함된 이벤트를 표시합니다. 종료일은 이벤트 대표 기간이며 실제 공연 회차를 뜻하지 않습니다.";
+  if(!list.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="검색 조건에 맞는 항목이 없습니다."; $("events").appendChild(empty);return;}
   list.forEach(function(e){
    var card=document.createElement("article");card.className="event";
-   var date=document.createElement("div");date.className="event-date";date.textContent=dateLabel(e.start);
-   var endDate=document.createElement("small");endDate.textContent=e.end?"~ "+dateLabel(e.end):"단일일/종료일 미등록";date.appendChild(endDate);
+   var date=document.createElement("div");date.className="event-date";date.textContent=dateLabel(e.date);
+   var endDate=document.createElement("small");
+   endDate.textContent=archiveMode==="이벤트 기록"
+    ?(e.dateEnd?"대표 기간 · ~ "+dateLabel(e.dateEnd):"이벤트 시작일")
+    :(e.dateEnd&&e.dateEnd!==e.date?"~ "+dateLabel(e.dateEnd):(e.time||"공연일"));
+   date.appendChild(endDate);
    var body=document.createElement("div"),name=document.createElement("div");name.className="event-name";name.textContent=e.name;
    var meta=document.createElement("div");meta.className="event-meta";
-   var badge=document.createElement("span");badge.className="event-status "+statusKey(e);badge.textContent=statusOf(e);
+   var badge=document.createElement("span");badge.className="event-status "+(e.kind==="event"?statusKey(e):scheduleStatusKey(e));badge.textContent=e.statusLabel;
    var type=document.createElement("span");type.className="pill";type.textContent=e.type||"유형 미분류";
    meta.append(badge,type,document.createTextNode(e.category||"카테고리 미분류"));
    body.append(name,meta);
+   if(e.eventName&&e.eventName!==e.name){var eventName=document.createElement("div");eventName.className="event-context";eventName.textContent="EVENT · "+e.eventName;body.appendChild(eventName);}
+   if(e.venue){var venue=document.createElement("div");venue.className="event-extra";venue.textContent="VENUE · "+e.venue+(e.time?" · "+e.time:"");body.appendChild(venue);}
    if(e.artist){var artist=document.createElement("div");artist.className="event-extra";artist.textContent="ARTIST · "+e.artist;body.appendChild(artist);}
    if(e.promoter){var promoter=document.createElement("div");promoter.className="event-extra";promoter.textContent="PROMOTER · "+e.promoter;body.appendChild(promoter);}
-   if(e.source){var link=document.createElement("a");link.className="event-source";link.href=e.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="공식 출처 ↗";body.appendChild(link);}
+   if(e.certainty&&e.certainty!=="확정"){var certainty=document.createElement("div");certainty.className="event-extra";certainty.textContent="확정도 · "+e.certainty;body.appendChild(certainty);}
+   if(e.pageUrl){var page=document.createElement("a");page.className="event-source";page.href=e.pageUrl;page.target="_blank";page.rel="noopener noreferrer";page.textContent="Notion 일정 ↗";body.appendChild(page);}
+   if(e.eventUrl){var eventLink=document.createElement("a");eventLink.className="event-source";eventLink.href=e.eventUrl;eventLink.target="_blank";eventLink.rel="noopener noreferrer";eventLink.textContent=e.kind==="event"?"Notion 이벤트 ↗":"이벤트 정보 ↗";eventLink.style.marginLeft="10px";body.appendChild(eventLink);}
+   if(e.source){var link=document.createElement("a");link.className="event-source";link.href=e.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent=e.kind==="event"?"공식 출처 ↗":"일정 출처 ↗";link.style.marginLeft="10px";body.appendChild(link);}
    card.append(date,body);$("events").appendChild(card);
   });
  }
@@ -373,9 +453,12 @@ body{
   $("category-quality").textContent="분류 미입력 "+fmt(unclassified)+"건 · "+pct(unclassified,n)+"% / 선택 기간 기준. 원본 Notion 카테고리가 비어 있는 레코드입니다.";
   $("trend-caption").textContent="공연 시작일 기준 · "+fmt(n)+"건";
   renderMonths(rows);renderBars("types",types,n,"type");renderBars("categories",cats,n,"category");renderBars("promoters",promoters,n,null);
-  renderFilterButtons();renderSchedule();renderRegionMap();
+  renderArchiveModeButtons();renderFilterButtons();renderSchedule();renderRegionMap();
  }
  var scheduleData=window.KSCHEDULES&&Array.isArray(window.KSCHEDULES.schedules)?window.KSCHEDULES.schedules:[];
+ function notionPageKey(url){return String(url||"").split("?")[0].split("/").pop().replace(/-/g,"").toLowerCase();}
+ var eventByPageKey={},eventByName={};
+ D.events.forEach(function(event){if(event.pageUrl)eventByPageKey[notionPageKey(event.pageUrl)]=event;if(event.name)eventByName[event.name]=event;});
  var prefectureRegions={
   "01":"北海道","02":"東北","03":"東北","04":"東北","05":"東北","06":"東北","07":"東北",
   "08":"関東","09":"関東","10":"関東","11":"関東","12":"関東","13":"関東","14":"関東",
@@ -386,7 +469,7 @@ body{
   "40":"九州・沖縄","41":"九州・沖縄","42":"九州・沖縄","43":"九州・沖縄","44":"九州・沖縄","45":"九州・沖縄","46":"九州・沖縄","47":"九州・沖縄"
  };
  var regionMap=null,regionLayer=null,selectedPrefecture=null,regionFeatures=[];
- function schedulesInRange(){return scheduleData.filter(function(x){return x.date&&x.date>=start&&x.date<=end&&x.status!=="취소";});}
+ function schedulesInRange(){return scheduleData.filter(function(x){return scheduleDateInRange(x)&&x.status!=="취소";});}
  function regionRows(region){return schedulesInRange().filter(function(x){return x.region===region;}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.time||"").localeCompare(String(a.time||""))||a.name.localeCompare(b.name);});}
  function renderRegionSelection(){
   var title=$("region-selected-title"),note=$("region-selected-note"),list=$("region-event-list");list.replaceChildren();
@@ -401,7 +484,7 @@ body{
   rows.slice(0,40).forEach(function(x){
    var card=document.createElement("div");card.className="region-event";
    var name=document.createElement("strong");name.textContent=x.name||x.eventName||"이름 미등록";
-   var meta=document.createElement("small");meta.textContent=dateLabel(x.date)+(x.time?" · "+x.time:"")+" · "+x.venue;
+   var meta=document.createElement("small");meta.textContent=dateLabel(x.date)+(x.dateEnd&&x.dateEnd!==x.date?" ~ "+dateLabel(x.dateEnd):"")+(x.time?" · "+x.time:"")+" · "+x.venue;
    var status=document.createElement("small");status.textContent=(x.status||"상태 미입력")+" · "+(x.certainty||"확정도 미입력");
    card.append(name,meta,status);
    if(x.pageUrl){var page=document.createElement("a");page.href=x.pageUrl;page.target="_blank";page.rel="noopener noreferrer";page.textContent="Notion 일정 ↗";card.appendChild(page);}
