@@ -254,7 +254,7 @@ body{
 (function(){
  "use strict";
  var D=window.KDATA;if(!D||!Array.isArray(D.events)){document.getElementById("events").textContent="데이터를 불러오지 못했습니다.";return;}
- var $=function(id){return document.getElementById(id);},today=D.generatedAt;
+ var $=function(id){return document.getElementById(id);},today=(function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
  var fmt=function(n){return Number(n||0).toLocaleString("ko-KR");};
  var dateLabel=function(s){return s?s.replace(/-/g,"."):"날짜 미등록";};
  var currentYear=String(today).slice(0,4),start=currentYear+"-01-01",end=currentYear+"-12-31",status="전체",typeFilter="전체",catFilter="전체",query="",archiveMode="공연 일정";
