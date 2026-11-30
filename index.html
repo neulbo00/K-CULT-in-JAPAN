@@ -221,13 +221,13 @@ body{
  </section>
 
  <section id="regions">
-  <div class="section-head"><div><div class="kicker">04 / Japan Map</div><h2>일본 지역별 한류 분포</h2><p id="region-caption">Notion 8개 권역 데이터 기준 · 개별 공연 일정 수 · 기존 기간 필터 연동</p></div><div class="kicker" id="region-coverage">SCHEDULE DATA / LOADING</div></div>
+  <div class="section-head"><div><div class="kicker">04 / Japan Map</div><h2>일본 권역별 한류 일정 분포</h2><p id="region-caption">Notion 8개 권역 합계 · 도도부현 경계는 위치 참고 · 개별 공연일 기준</p></div><div class="kicker" id="region-coverage">SCHEDULE DATA / LOADING</div></div>
   <div class="region-map-layout">
    <div class="region-map-card">
-    <div class="region-map-meta"><span>8개 권역별 공연 일정 수 (도도부현 경계는 위치 참고)</span><strong id="region-total">--</strong></div>
-    <div id="region-map" role="group" aria-label="일본 도도부현 경계를 이용한 8개 권역별 한류 공연 일정 분포 지도"></div>
+    <div class="region-map-meta"><span>8개 권역별 일정 합계 · 도도부현별 수치 아님</span><strong id="region-total">--</strong></div>
+    <div id="region-map" role="group" aria-label="도도부현 경계에 8개 권역 일정 합계를 표시한 참고 지도"></div>
     <div class="region-legend"><span><i style="background:#182536"></i>0건</span><span><i style="background:#24415f"></i>1–9건</span><span><i style="background:#315f8f"></i>10–49건</span><span><i style="background:#477bb0"></i>50–149건</span><span><i style="background:#6b9dd5"></i>150건 이상</span></div>
-    <p class="region-footnote">수치는 도도부현별 개별 건수가 아니라 Notion에 등록된 8개 권역 전체의 일정 합계입니다. 같은 권역에 속한 도도부현은 같은 색으로 표시합니다. 개별 공연장 주소가 검증되기 전에는 도도부현별 순위·건수로 해석하지 않습니다. 취소 일정은 집계에서 제외합니다.</p>
+    <p class="region-footnote">색상과 수치는 도도부현별 실적이 아닌 소속 8개 권역의 공개 일정 합계입니다. 같은 권역의 도도부현은 같은 색으로 표시되며, 클릭하면 해당 권역의 일정 목록을 확인할 수 있습니다. 공연장 주소 전수 검증 전에는 도도부현별 건수·순위로 해석하지 않습니다. 도쿄도는 본토 영역만 표시하며 이즈·오가사와라 제도는 지도 범위에서 제외합니다.</p>
    </div>
    <div class="region-detail-card">
     <h3 id="region-selected-title">지역을 선택해 주세요</h3>
@@ -525,9 +525,34 @@ body{
   });
   renderRegionSelection();
  }
+ function polygonBounds(polygon){
+  var bounds=[Infinity,Infinity,-Infinity,-Infinity];
+  function visit(node){
+   if(!Array.isArray(node))return;
+   if(typeof node[0]==="number"){
+    bounds[0]=Math.min(bounds[0],node[0]);bounds[1]=Math.min(bounds[1],node[1]);
+    bounds[2]=Math.max(bounds[2],node[0]);bounds[3]=Math.max(bounds[3],node[1]);
+    return;
+   }
+   node.forEach(visit);
+  }
+  visit(polygon);return bounds;
+ }
+ function trimTokyoRemoteIslands(geo){
+  (geo.features||[]).forEach(function(feature){
+   if(String(feature.id).padStart(2,"0")!=="13"||!feature.geometry||feature.geometry.type!=="MultiPolygon")return;
+   var mainlandBounds=[138.8,35.3,140.1,36.1];
+   feature.geometry.coordinates=feature.geometry.coordinates.filter(function(polygon){
+    var b=polygonBounds(polygon);
+    return b[0]<=mainlandBounds[2]&&b[2]>=mainlandBounds[0]&&b[1]<=mainlandBounds[3]&&b[3]>=mainlandBounds[1];
+   });
+  });
+  return geo;
+ }
  function initRegionMap(){
   if(!window.L||!window.KSCHEDULES){$("region-event-list").textContent="지도 라이브러리 또는 Notion 일정 데이터를 불러오지 못했습니다.";return;}
   fetch("japan_prefectures.geojson").then(function(response){if(!response.ok)throw new Error("map data unavailable");return response.json();}).then(function(geo){
+   geo=trimTokyoRemoteIslands(geo);
    regionFeatures=geo.features||[];regionMap=L.map("region-map",{zoomControl:true,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,attributionControl:true});
    regionLayer=L.geoJSON(geo,{style:function(feature){return{color:"#344255",weight:.8,fillColor:"#182536",fillOpacity:.72};},onEachFeature:function(feature,layer){layer.on("click",function(){selectedPrefecture=String(feature.id).padStart(2,"0");renderRegionMap();});}}).addTo(regionMap);
    regionMap.fitBounds(regionLayer.getBounds(),{padding:[8,8]});regionMap.setMaxBounds(regionLayer.getBounds().pad(.08));

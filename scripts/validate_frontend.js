@@ -18,4 +18,11 @@ if (!html.includes('id="period-preset"') || !html.includes('id="period-help"')) 
 if (!html.includes('fetch("japan_prefectures.geojson")')) {
   throw new Error("Expected GeoJSON map source is missing");
 }
+if (!html.includes("function trimTokyoRemoteIslands(geo)") ||
+    !html.includes("var mainlandBounds=[138.8,35.3,140.1,36.1]")) {
+  throw new Error("Tokyo remote-island display filter is missing");
+}
+if (!html.includes("8개 권역 합계") || !html.includes("도도부현별 수치 아님")) {
+  throw new Error("Map aggregation scope is not explicit");
+}
 console.log("Frontend validation passed: inline JavaScript syntax and DOM references.");
