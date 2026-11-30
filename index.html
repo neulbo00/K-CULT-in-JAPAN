@@ -231,7 +231,7 @@ body{
    </div>
    <div class="region-detail-card">
     <h3 id="region-selected-title">지역을 선택해 주세요</h3>
-    <p id="region-selected-note">지도에서 도도부현을 선택하면 해당 권역의 공개 일정과 공연장, 출처를 표시합니다.</p>
+    <p id="region-selected-note">지도에서 도도부현을 선택하면 해당 권역의 공연 일정과 종료 이력, 공연장 및 출처를 표시합니다.</p>
     <div class="region-event-list" id="region-event-list"><div class="empty">일정 데이터 불러오는 중</div></div>
    </div>
   </div>
@@ -243,7 +243,7 @@ body{
   <div class="status-filters" id="status-filters"></div>
   <div class="toolbar"><input id="search" class="search" type="search" placeholder="아티스트·이벤트명·프로모터·공연장 검색" aria-label="일정 검색"><div class="filters" id="filters"></div><div class="filters" id="category-filters"></div></div>
   <div class="events" id="events"></div>
-  <p class="disclaimer" id="archive-note">공연 일정 모드는 Notion 「일본 한류 공연 일정」 DB의 노출대상=true 개별 일정만 표시합니다. 이벤트 기록 모드는 「일본 한류 이벤트」 마스터의 시작일 기준으로 표시하며, 마스터의 날짜 범위는 실제 회차 목록이 아닌 이벤트 대표 기간입니다.</p>
+  <p class="disclaimer" id="archive-note">공연 일정 모드는 Notion 「일본 한류 공연 일정」 DB의 노출대상=true 일정과 과거·종료 이력을 함께 표시합니다. 이벤트 기록 모드는 「일본 한류 이벤트」 마스터의 시작일 기준으로 표시하며, 마스터의 날짜 범위는 실제 회차 목록이 아닌 이벤트 대표 기간입니다.</p>
  </section>
 </main>
 <footer class="wrap footer"><span>© NEULBO / K-CULT IN JAPAN</span><span>DATA SOURCE · NOTION HALLYU EVENT DATABASE</span></footer>
@@ -429,7 +429,7 @@ body{
   var unit=archiveMode==="공연 일정"?"개별 공연 일정":"이벤트 기록";
   $("schedule-note").textContent=unit+" "+fmt(all.length)+"건 중 "+fmt(list.length)+"건 표시 · "+(archiveMode==="공연 일정"?"실제 공연일 기준":"이벤트 시작일 기준");
   $("archive-note").textContent=archiveMode==="공연 일정"
-   ?"공연 일정 모드: Notion 「일본 한류 공연 일정」 DB의 노출대상=true 레코드만 표시합니다. 한 행은 개별 일정 한 건이며, 공연일이 선택 기간과 겹치면 포함됩니다."
+   ?"공연 일정 모드: 노출대상=true 일정과 과거 공연 이력(종료 상태 또는 공연 종료일이 동기화 기준일 이전인 일정)을 함께 표시합니다. 한 행은 개별 일정 한 건이며, 공연일이 선택 기간과 겹치면 포함됩니다."
    :"이벤트 기록 모드: Notion 「일본 한류 이벤트」 마스터의 시작일이 선택 기간에 포함된 이벤트를 표시합니다. 종료일은 이벤트 대표 기간이며 실제 공연 회차를 뜻하지 않습니다.";
   if(!list.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="검색 조건에 맞는 항목이 없습니다."; $("events").appendChild(empty);return;}
   list.forEach(function(e){
@@ -494,8 +494,8 @@ body{
   var region=prefectureRegions[selectedPrefecture]||"";
   var rows=regionRows(region);
   title.textContent=region+" · "+fmt(rows.length)+"건";
-  note.textContent=prefecture+"는 "+region+" 권역에 포함됩니다. 아래는 선택 기간의 공개 일정 중 최신 40건입니다. 수치는 도도부현 개별 건수가 아닌 권역 합계입니다.";
-  if(!rows.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="선택 기간에 공개 일정이 없습니다.";list.appendChild(empty);return;}
+  note.textContent=prefecture+"는 "+region+" 권역에 포함됩니다. 아래는 선택 기간의 공연 일정 중 최신 40건입니다. 수치는 도도부현 개별 건수가 아닌 권역 합계입니다.";
+  if(!rows.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="선택 기간에 공연 일정이 없습니다.";list.appendChild(empty);return;}
   rows.slice(0,40).forEach(function(x){
    var card=document.createElement("div");card.className="region-event";
    var name=document.createElement("strong");name.textContent=x.name||x.eventName||"이름 미등록";
