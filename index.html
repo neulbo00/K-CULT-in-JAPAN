@@ -188,10 +188,10 @@ body{
  <section id="overview">
   <div class="section-head"><div><div class="kicker">01 / Snapshot</div><h2>한류 이벤트 현황</h2><p id="snapshot-caption">선택한 기간의 이벤트 등록 현황 · 공연 시작일 기준</p></div></div>
   <div class="period-panel" aria-label="통계 기간 선택">
-   <label class="period-field">조회 기간<select id="period-preset"><option value="2026" selected>2026년</option><option value="2025">2025년</option><option value="2027">2027년</option><option value="all">전체 기간</option><option value="custom">직접 설정</option></select></label>
-   <label class="period-field">시작일<input id="period-start" type="date" value="2026-01-01"></label>
-   <label class="period-field">종료일<input id="period-end" type="date" value="2026-12-31"></label>
-   <div class="period-help">통계·이벤트 기록은 이벤트 시작일, 공연 일정·지도는 개별 공연일 기준으로 표시합니다.</div>
+   <label class="period-field">조회 기간<select id="period-preset"></select></label>
+   <label class="period-field">시작일<input id="period-start" type="date"></label>
+   <label class="period-field">종료일<input id="period-end" type="date"></label>
+   <div class="period-help" id="period-help" aria-live="polite">통계·이벤트 기록은 이벤트 시작일, 공연 일정·지도는 개별 공연일 기준으로 표시합니다.</div>
   </div>
   <div class="stats">
    <article class="card"><div class="stat-label">PERIOD EVENTS <span class="accent">●</span></div><div class="stat-value" id="total">---</div><div class="stat-foot">공연 시작일이 선택 기간에 포함된 건수</div></article>
@@ -257,24 +257,39 @@ body{
  var $=function(id){return document.getElementById(id);},today=D.generatedAt;
  var fmt=function(n){return Number(n||0).toLocaleString("ko-KR");};
  var dateLabel=function(s){return s?s.replace(/-/g,"."):"날짜 미등록";};
- var start="2026-01-01",end="2026-12-31",status="전체",typeFilter="전체",catFilter="전체",query="",archiveMode="공연 일정";
+ var currentYear=String(today).slice(0,4),start=currentYear+"-01-01",end=currentYear+"-12-31",status="전체",typeFilter="전체",catFilter="전체",query="",archiveMode="공연 일정";
  var typeNames=["이벤트","콘서트","팬미팅","팬콘","페스티벌","쇼케이스","기타","문화행사","전시/체험","시사회"];
  var catNames=["K-POP","K-Drama","K-Music","K-Culture","K-Lifestyle","K-Content","미분류"];
  var typeDesc={"이벤트":"앨범 발매·프로모션·특전 등 일반 행사","콘서트":"가수·뮤지션의 라이브 공연","팬미팅":"아티스트와 팬의 만남 중심 행사","팬콘":"공연과 팬미팅 요소를 결합한 행사","페스티벌":"복수 출연자 또는 프로그램 중심 축제","쇼케이스":"신곡·앨범·아티스트 소개 무대","기타":"위 유형에 명확히 속하지 않는 항목","문화행사":"한국 문화 교류 및 체험 행사","전시/체험":"전시·팝업·체험형 행사","시사회":"영화·영상 콘텐츠 상영 행사"};
  var inRange=function(e){return e.start&&e.start>=start&&e.start<=end;};
  var rangeEvents=function(){return D.events.filter(inRange);};
  var pct=function(n,total){return total?Math.round(n/total*1000)/10:0;};
- var statusOf=function(e){if(e.start>today)return "예정";if(e.end&&e.end>=today)return "진행 중";return "종료";};
+ var statusOf=function(e){if(e.start>today)return "예정";var eventEnd=e.end||e.start;return eventEnd>=today?"진행 중":"종료";};
  var statusKey=function(e){var s=statusOf(e);return s==="예정"?"upcoming":s==="진행 중"?"ongoing":"past";};
  function updateRange(){
-  var preset=$("period-preset").value,nowYear=Number(today.slice(0,4));
-  if(preset==="all"){start="0001-01-01";end="9999-12-31";}
-  else if(preset==="custom"){start=$("period-start").value||"0001-01-01";end=$("period-end").value||"9999-12-31";}
-  else {start=preset+"-01-01";end=preset+"-12-31";}
+  var preset=$("period-preset").value,nextStart,nextEnd;
+  if(preset==="all"){nextStart="0001-01-01";nextEnd="9999-12-31";}
+  else if(preset==="custom"){nextStart=$("period-start").value||"0001-01-01";nextEnd=$("period-end").value||"9999-12-31";}
+  else {nextStart=preset+"-01-01";nextEnd=preset+"-12-31";}
+  if(nextStart>nextEnd){$("period-help").textContent="시작일은 종료일보다 늦을 수 없습니다. 날짜를 다시 확인해 주세요.";return;}
+  start=nextStart;end=nextEnd;
+  $("period-help").textContent="통계·이벤트 기록은 이벤트 시작일, 공연 일정·지도는 개별 공연일 기준으로 표시합니다.";
   $("period-start").value=start.startsWith("0001")?"":start;$("period-end").value=end.startsWith("9999")?"":end;
   renderAll();
  }
- function setPresetFromDates(){ $("period-preset").value="custom";start=$("period-start").value||"0001-01-01";end=$("period-end").value||"9999-12-31";renderAll(); }
+ function initPeriodControls(){
+  var select=$("period-preset"),years=Array.from(new Set(D.events.map(function(e){return e.start?e.start.slice(0,4):"";}).filter(Boolean)));
+  if(years.indexOf(currentYear)<0)years.push(currentYear);
+  years.sort(function(a,b){return Number(b)-Number(a);});select.replaceChildren();
+  years.forEach(function(year){var option=document.createElement("option");option.value=year;option.textContent=year+"년";select.appendChild(option);});
+  [["all","전체 기간"],["custom","직접 설정"]].forEach(function(item){var option=document.createElement("option");option.value=item[0];option.textContent=item[1];select.appendChild(option);});
+  select.value=currentYear;$("period-start").value=currentYear+"-01-01";$("period-end").value=currentYear+"-12-31";
+ }
+ function setPresetFromDates(){
+  var nextStart=$("period-start").value||"0001-01-01",nextEnd=$("period-end").value||"9999-12-31";$("period-preset").value="custom";
+  if(nextStart>nextEnd){$("period-help").textContent="시작일은 종료일보다 늦을 수 없습니다. 날짜를 다시 확인해 주세요.";return;}
+  start=nextStart;end=nextEnd;$("period-help").textContent="통계·이벤트 기록은 이벤트 시작일, 공연 일정·지도는 개별 공연일 기준으로 표시합니다.";renderAll();
+ }
  function counts(rows,key){var map={};rows.forEach(function(e){var k=e[key]||"미분류";map[k]=(map[k]||0)+1;});return Object.keys(map).map(function(k){return [k,map[k]];}).sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0],"ko");});}
  var promoterAliases={
   "FCLIVE ENTERTAINMENT":"FC LIVE ENTERTAINMENT",
@@ -318,7 +333,7 @@ body{
    var bar=document.createElement("div");bar.className="month-bar";bar.style.height=(map[m]/max*125)+"px";
    var label=document.createElement("span");label.className="month-label";label.textContent=m.slice(5);
    el.append(count,bar,label);$("months").appendChild(el);});
-  var years={};months.forEach(function(m){var y=m.slice(0,4);years[y]=(years[y]||0)+1;});
+  var years={};months.forEach(function(m){var y=m.slice(0,4);years[y]=(years[y]||0)+map[m];});
   Object.keys(years).forEach(function(y){var s=document.createElement("span");s.textContent=y+" · "+fmt(years[y])+"건";$("years").appendChild(s);});
  }
  function makeButtons(id,items,selected,handler,klass){
@@ -520,6 +535,7 @@ body{
   }).catch(function(){ $("region-event-list").textContent="도도부현 지도 데이터를 불러오지 못했습니다.";});
  }
  $("updated").textContent="DATA / "+D.generatedAt;
+ initPeriodControls();
  $("period-preset").addEventListener("change",updateRange);
  $("period-start").addEventListener("change",setPresetFromDates);$("period-end").addEventListener("change",setPresetFromDates);
  $("search").addEventListener("input",function(e){query=e.target.value.trim();renderSchedule();});
