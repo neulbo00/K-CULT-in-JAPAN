@@ -241,7 +241,7 @@ def main():
     schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules
     venue_changed=not venue_old or venue_old.get("venues")!=venues
     if not event_changed and not schedule_changed and not venue_changed:
-        print("No event or schedule content changes; GitHub update skipped."); return
+        print("No event, schedule or venue content changes; GitHub update skipped."); return
 
     if git("branch","--show-current")!="main":
         raise RuntimeError("Safety stop: current branch must be main.")
@@ -260,7 +260,7 @@ def main():
     staged_paths=git("diff","--cached","--name-only").splitlines()
     if sorted(staged_paths)!=sorted(paths):
         raise RuntimeError("Safety stop: unexpected staged paths: "+", ".join(staged_paths))
-    git("commit","-m","data: sync Notion events and schedules "+generated)
+    git("commit","-m","data: sync Notion events, schedules and venues "+generated)
     git("push","origin","main")
     print("Synced",len(events),"events,",len(schedules),"public schedules and",len(venues),"venue master records. GitHub Pages deployment will follow.")
 
