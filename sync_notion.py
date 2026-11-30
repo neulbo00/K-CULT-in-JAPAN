@@ -124,8 +124,8 @@ def main():
 
     event_old=read_payload("data.js","window.KDATA")
     schedule_old=read_payload("schedule_data.js","window.KSCHEDULES")
-    event_changed=not event_old or event_old.get("events")!=events
-    schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules
+    event_changed=not event_old or event_old.get("events")!=events or event_old.get("generatedAt")!=generated
+    schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules or schedule_old.get("generatedAt")!=generated
     if not event_changed and not schedule_changed:
         print("No event or schedule changes; GitHub update skipped."); return
 
