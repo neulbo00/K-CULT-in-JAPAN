@@ -258,3 +258,13 @@
 - 현재 장소 검증 상태: 미수집 158개 / 주소 확인 1개 / 좌표 후보 3개 / 검증 완료 0개. 지도 표시 활성화 0개.
 - 출처: https://jns-e.com/access/ / https://pia-arena-mm.jp/access/index.html?s=06 / https://kstageo.com/ko/access/
 - 위도·경도는 공식 페이지의 Google Maps 임베드 중심에서 추출한 후보값이며, 시설 중심 또는 대표 출입구로 최종 확인되기 전까지 공개 지도에는 표시하지 않는다.
+
+
+### PR #10 자동 검증
+- Draft PR #10: https://github.com/neulbo00/K-CULT-in-JAPAN/pull/10
+- GitHub Actions run #12 (46541197348) 성공.
+- Python sync_notion.py 문법 검사 통과.
+- 현재 공개 data.js / schedule_data.js 데이터 검증 통과.
+- index.html 인라인 JavaScript 구문 및 DOM 참조 검증 통과.
+- PR은 Draft 상태로 유지. Windows 로컬 Notion 동기화에서 venue_data.js 생성 및 Relation 정합성 확인 후 병합한다.
+- GitHub Pages 공개 사이트에는 아직 반영하지 않았다.
