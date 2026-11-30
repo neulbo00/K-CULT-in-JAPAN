@@ -189,7 +189,7 @@ body{
    <label class="period-field">조회 기간<select id="period-preset"><option value="2026" selected>2026년</option><option value="2025">2025년</option><option value="2027">2027년</option><option value="all">전체 기간</option><option value="custom">직접 설정</option></select></label>
    <label class="period-field">시작일<input id="period-start" type="date" value="2026-01-01"></label>
    <label class="period-field">종료일<input id="period-end" type="date" value="2026-12-31"></label>
-   <div class="period-help">모든 통계와 일정 목록은 공연 시작일을 기준으로 같은 기간을 적용합니다.</div>
+   <div class="period-help">통계는 공연 시작일 기준, 일정 목록은 공연 기간이 선택 기간과 겹치는 이벤트를 표시합니다.</div>
   </div>
   <div class="stats">
    <article class="card"><div class="stat-label">PERIOD EVENTS <span class="accent">●</span></div><div class="stat-value" id="total">---</div><div class="stat-foot">공연 시작일이 선택 기간에 포함된 건수</div></article>
@@ -321,14 +321,21 @@ body{
  function makeButtons(id,items,selected,handler,klass){
   var root=$(id);root.replaceChildren();items.forEach(function(t){var b=document.createElement("button");b.type="button";b.className=klass;b.textContent=t;b.setAttribute("aria-pressed",String(t===selected));b.addEventListener("click",function(){handler(t);});root.appendChild(b);});
  }
+ function scheduleEventsInRange(){
+  return D.events.filter(function(e){
+   if(!e.start||e.start>end)return false;
+   var eventEnd=e.end||e.start;
+   return eventEnd>=start;
+  });
+ }
  function renderFilterButtons(){
-  var rows=rangeEvents(),types=counts(rows,"type").map(function(x){return x[0];}),cats=counts(rows,"category").map(function(x){return x[0];});
+  var rows=scheduleEventsInRange(),types=counts(rows,"type").map(function(x){return x[0];}),cats=counts(rows,"category").map(function(x){return x[0];});
   makeButtons("status-filters",["전체","예정","진행 중","종료"],status,function(v){status=v;renderFilterButtons();renderSchedule();},"status-filter");
   makeButtons("filters",["전체"].concat(types),typeFilter,function(v){typeFilter=v;renderFilterButtons();renderSchedule();},"filter");
   makeButtons("category-filters",["전체"].concat(cats),catFilter,function(v){catFilter=v;renderFilterButtons();renderSchedule();},"filter");
  }
  function renderSchedule(){
-  var all=rangeEvents(),list=all.filter(function(e){
+  var all=scheduleEventsInRange(),list=all.filter(function(e){
    var matchStatus=status==="전체"||statusOf(e)===status;
    var matchType=typeFilter==="전체"||e.type===typeFilter;
    var matchCat=catFilter==="전체"||(e.category||"미분류")===catFilter;
