@@ -90,6 +90,8 @@ def main():
             if venue.get("mapVisible"):
                 if venue.get("verification") != "검증 완료":
                     raise ValueError(f"venue {venue['name']}: mapVisible requires verified coordinates")
+                if venue.get("normalized") != "정규화 완료" or not venue.get("address") or not venue.get("coordinateSource"):
+                    raise ValueError(f"venue {venue['name']}: mapVisible requires normalized name, address and coordinate source")
                 if not isinstance(venue.get("lat"), (int, float)) or not isinstance(venue.get("lng"), (int, float)):
                     raise ValueError(f"venue {venue['name']}: mapVisible requires numeric coordinates")
                 if not (-90 <= venue["lat"] <= 90 and -180 <= venue["lng"] <= 180):
