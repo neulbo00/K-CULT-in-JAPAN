@@ -209,3 +209,11 @@
 - 기존 화면 백업 URL: https://neulbo00.github.io/K-CULT-in-JAPAN/index.backup-2026-11-27.html
 - 외부 브라우저 네트워크 확인은 이 세션에서 수행할 수 없지만, GitHub Pages의 배포 workflow가 success로 완료된 것을 확인했다.
 - Windows PC의 실제 Notion API 토큰으로 자동 동기화 테스트 및 실제 모바일 브라우저 확인은 후속 작업으로 남아 있다.
+
+
+## 기준 날짜 갱신 오류 수정 (2026-12-01)
+- 우측 상단 `DATA / YYYY-MM-DD` 및 상단 데이터 기준일은 `data.js`의 `KDATA.generatedAt`을 표시한다.
+- 기존 `sync_notion.py`는 이벤트/일정 레코드 배열만 비교해, 내용 변화가 없으면 `generatedAt` 날짜가 바뀌어도 동기화 변경으로 처리하지 않았다.
+- `event_changed`, `schedule_changed` 비교에 각각 `generatedAt != generated` 조건을 추가했다. 이제 Windows PC에서 Notion 조회가 성공하면 레코드 내용이 동일해도 두 데이터 파일의 기준 날짜가 갱신되어 GitHub에 push된다.
+- 수정 commit: `438c59b9ad1e40bbc0905e2d78dde12d673ef157`.
+- 주의: 현재 공개 데이터는 실제 Notion 재조회 전이므로 기준일 `2026-11-27`을 임의로 `2026-12-01`로 바꾸지 않았다. 로컬 PC에서 `git pull origin main` 후 `sync.bat` 실행이 필요하다.
