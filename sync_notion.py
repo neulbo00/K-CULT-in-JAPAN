@@ -155,7 +155,7 @@ def main():
         raise RuntimeError("Safety stop: "+str(len(schedules))+" public schedule records; minimum "+str(min_schedules))
     schedules.sort(key=lambda x:(x["date"],x["time"],x["name"]))
     schedule_payload={"generatedAt":generated,"source":"Notion 일본 한류 공연 일정 / 노출대상=true","total":len(schedules),"schedules":schedules}
-    schedule_output="window.KSCHEDULES="+json.dumps(schedule_payload,ensure_ascii=False,separators=(",",":"))+";\\n"
+    schedule_output="window.KSCHEDULES="+json.dumps(schedule_payload,ensure_ascii=False,separators=(",",":"))+";\n"
 
     venues=[]
     for page in fetch(token,VENUE_DB):
@@ -222,7 +222,7 @@ def main():
     if missing_venue_relations:
         print("WARNING:",len(missing_venue_relations),"public schedule(s) have no venue master Relation; these will not appear as venue map points.")
     venue_payload={"generatedAt":generated,"source":"Notion 일본 한류 개최 장소","total":len(venues),"venues":venues}
-    venue_output="window.KVENUES="+json.dumps(venue_payload,ensure_ascii=False,separators=(",",":"))+";\\n"
+    venue_output="window.KVENUES="+json.dumps(venue_payload,ensure_ascii=False,separators=(",",":"))+";\n"
 
     event_ids=unique_page_ids(events,"Event")
     unique_page_ids(schedules,"Schedule")
@@ -251,7 +251,7 @@ def main():
         raise RuntimeError("Safety stop: staged changes already exist. Commit or unstage them before running sync.")
     if staged.returncode!=0:
         raise RuntimeError("Could not inspect the Git staging area.")
-    # Keep both generated files on the same successful sync date.
+    # Keep all generated data files on the same successful sync date.
     (ROOT/"data.js").write_text(event_output,encoding="utf-8",newline="\n")
     (ROOT/"schedule_data.js").write_text(schedule_output,encoding="utf-8",newline="\n")
     (ROOT/"venue_data.js").write_text(venue_output,encoding="utf-8",newline="\n")
