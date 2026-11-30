@@ -114,7 +114,7 @@ def main():
     for page in fetch(token,SCHEDULE_DB):
         if page.get("archived") or page.get("in_trash"): continue
         p=page.get("properties",{})
-        require_properties(p,["노출대상","공연일","일정명","이벤트"],"Schedule")
+        require_properties(p,["노출대상","공연일","일정명","이벤트","공연 상태"],"Schedule")
         def prop(name): return value(p.get(name,{}))
         d=prop("공연일"); d=d if isinstance(d,dict) else {}
         schedule_start=(d.get("start") or "")[:10]
