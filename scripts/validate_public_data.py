@@ -35,7 +35,7 @@ def valid_date(value, label, required=False):
         if required:
             raise ValueError(f"{label}: date is missing")
         return
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         raise ValueError(f"{label}: invalid ISO date {value!r}")
     date.fromisoformat(value)
 
