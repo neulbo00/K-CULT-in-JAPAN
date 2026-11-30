@@ -151,7 +151,7 @@ body{
 .region-map-card,.region-detail-card{background:linear-gradient(145deg,rgba(93,145,223,.045),transparent 65%),var(--panel);border:1px solid rgba(93,145,223,.22);border-radius:15px;padding:14px;min-width:0}
 .region-map-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-bottom:10px}
 .region-map-meta strong{color:var(--blue-soft);font:500 11px var(--mono)}
-#region-map{height:500px;width:100%;border-radius:10px;background:#0a111d;overflow:hidden}
+#venue-map-canvas{height:500px;width:100%;border-radius:10px;background:#0a111d;overflow:hidden}
 .region-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:9px}
 .region-legend span{display:inline-flex;align-items:center;gap:5px}
 .region-legend i{display:inline-block;width:10px;height:10px;border:1px solid rgba(255,255,255,.12);border-radius:3px}
@@ -167,8 +167,10 @@ body{
 .leaflet-control-attribution{background:rgba(9,11,16,.8)!important;color:#8492a8!important;font-size:8px!important}
 .leaflet-tooltip{background:#111a28;border:1px solid #33445d;color:#eef4ff;box-shadow:none;font-size:10px}
 .leaflet-tooltip:before{border-top-color:#33445d}
-@media(max-width:760px){.region-map-layout{grid-template-columns:1fr}#region-map{height:420px}.region-event-list{max-height:260px}}
+@media(max-width:760px){.region-map-layout{grid-template-columns:1fr}#venue-map-canvas{height:420px}.region-event-list{max-height:260px}}
 
+
+.venue-map-controls{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.venue-map-controls select{background:#111a28;border:1px solid #34445a;color:var(--text);border-radius:8px;padding:8px 10px;font:11px var(--sans)}.venue-map-controls select:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -221,18 +223,22 @@ body{
  </section>
 
  <section id="regions">
-  <div class="section-head"><div><div class="kicker">04 / Japan Map</div><h2>일본 권역별 한류 일정 분포</h2><p id="region-caption">Notion 8개 권역 합계 · 도도부현 경계는 위치 참고 · 개별 공연일 기준</p></div><div class="kicker" id="region-coverage">SCHEDULE DATA / LOADING</div></div>
+  <div class="section-head"><div><div class="kicker">04 / Japan Venue Map</div><h2>일본 한류 개최 장소 분포</h2><p id="venue-map-caption">검증 완료된 실제 시설 좌표만 표시 · 선택 기간의 고유 이벤트 수로 점 크기 계산</p></div><div class="kicker" id="venue-coverage">VENUE DATA / LOADING</div></div>
   <div class="region-map-layout">
    <div class="region-map-card">
-    <div class="region-map-meta"><span>8개 권역별 일정 합계 · 도도부현별 수치 아님</span><strong id="region-total">--</strong></div>
-    <div id="region-map" role="group" aria-label="도도부현 경계에 8개 권역 일정 합계를 표시한 참고 지도"></div>
-    <div class="region-legend"><span><i style="background:#182536"></i>0건</span><span><i style="background:#24415f"></i>1–9건</span><span><i style="background:#315f8f"></i>10–49건</span><span><i style="background:#477bb0"></i>50–149건</span><span><i style="background:#6b9dd5"></i>150건 이상</span></div>
-    <p class="region-footnote">색상과 수치는 도도부현별 실적이 아닌 소속 8개 권역의 공개 일정 합계입니다. 같은 권역의 도도부현은 같은 색으로 표시되며, 클릭하면 해당 권역의 일정 목록을 확인할 수 있습니다. 공연장 주소 전수 검증 전에는 도도부현별 건수·순위로 해석하지 않습니다. 도쿄도는 본토 영역만 표시하며 이즈·오가사와라 제도는 지도 범위에서 제외합니다.</p>
+    <div class="region-map-meta"><span>전국 개요 / 지역 상세 · 장소 위치 중심</span><strong id="venue-map-total">--</strong></div>
+    <div class="venue-map-controls">
+     <select id="venue-map-mode" aria-label="지도 보기 방식"><option value="national">전국 개요</option><option value="regional">지역 상세</option></select>
+     <select id="venue-region-select" aria-label="상세 지도 권역" disabled><option value="関東">関東</option><option value="関西">関西</option><option value="中部">中部</option><option value="北海道">北海道</option><option value="東北">東北</option><option value="中国">中国</option><option value="四国">四国</option><option value="九州・沖縄">九州・沖縄</option></select>
+    </div>
+    <div id="venue-map-canvas" role="group" aria-label="일본의 검증된 한류 개최 장소 지도"></div>
+    <div class="region-legend"><span><i style="background:#6e9fc8;border-radius:50%"></i>실제 개최 장소</span><span>점 크기: 선택 기간의 고유 이벤트 수</span></div>
+    <p class="region-footnote">미확정 장소, 주소·좌표 미검증 장소는 지도에서 제외합니다. 같은 이벤트의 여러 회차는 한 장소에서 한 번만 계산하며, 취소 일정은 제외합니다. 전국 개요도는 방송사 일기예보형 도식 지도로 표시하고, 지역 상세는 실제 위경도 기준입니다. 상시 숫자 라벨은 표시하지 않습니다.</p>
    </div>
    <div class="region-detail-card">
-    <h3 id="region-selected-title">지역을 선택해 주세요</h3>
-    <p id="region-selected-note">지도에서 도도부현을 선택하면 해당 권역의 공개 일정과 공연장, 출처를 표시합니다.</p>
-    <div class="region-event-list" id="region-event-list"><div class="empty">일정 데이터 불러오는 중</div></div>
+    <h3 id="venue-selected-title">장소를 선택해 주세요</h3>
+    <p id="venue-selected-note">좌표 검증 완료 및 지도 표시가 활성화된 장소를 선택하면 장소 정보와 일정이 표시됩니다.</p>
+    <div class="region-event-list" id="venue-event-list"><div class="empty">장소 마스터 데이터 불러오는 중</div></div>
    </div>
   </div>
  </section>
@@ -250,6 +256,7 @@ body{
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data.js"></script>
 <script src="schedule_data.js"></script>
+<script src="venue_data.js"></script>
 <script>
 (function(){
  "use strict";
@@ -468,7 +475,7 @@ body{
   $("category-quality").textContent="분류 미입력 "+fmt(unclassified)+"건 · "+pct(unclassified,n)+"% / 선택 기간 기준. 원본 Notion 카테고리가 비어 있는 레코드입니다.";
   $("trend-caption").textContent="공연 시작일 기준 · "+fmt(n)+"건";
   renderMonths(rows);renderBars("types",types,n,"type");renderBars("categories",cats,n,"category");renderBars("promoters",promoters,n,null);
-  renderArchiveModeButtons();renderFilterButtons();renderSchedule();renderRegionMap();
+  renderArchiveModeButtons();renderFilterButtons();renderSchedule();renderVenueMap();
  }
  var scheduleData=window.KSCHEDULES&&Array.isArray(window.KSCHEDULES.schedules)?window.KSCHEDULES.schedules:[];
  function notionPageKey(url){return String(url||"").split("?")[0].split("/").pop().replace(/-/g,"").toLowerCase();}
@@ -483,88 +490,124 @@ body{
   "36":"四国","37":"四国","38":"四国","39":"四国",
   "40":"九州・沖縄","41":"九州・沖縄","42":"九州・沖縄","43":"九州・沖縄","44":"九州・沖縄","45":"九州・沖縄","46":"九州・沖縄","47":"九州・沖縄"
  };
- var regionMap=null,regionLayer=null,selectedPrefecture=null,regionFeatures=[];
- function schedulesInRange(){return scheduleData.filter(function(x){return scheduleDateInRange(x)&&x.status!=="취소";});}
- function regionRows(region){return schedulesInRange().filter(function(x){return x.region===region;}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.time||"").localeCompare(String(a.time||""))||a.name.localeCompare(b.name);});}
- function renderRegionSelection(){
-  var title=$("region-selected-title"),note=$("region-selected-note"),list=$("region-event-list");list.replaceChildren();
-  if(!selectedPrefecture){title.textContent="지역을 선택해 주세요";note.textContent="지도에서 도도부현을 선택하면 해당 권역의 공개 일정과 공연장, 출처를 표시합니다.";return;}
-  var feature=regionFeatures.find(function(f){return String(f.id).padStart(2,"0")===selectedPrefecture;});
-  var prefecture=feature&&feature.properties?feature.properties.name:selectedPrefecture;
-  var region=prefectureRegions[selectedPrefecture]||"";
-  var rows=regionRows(region);
-  title.textContent=region+" · "+fmt(rows.length)+"건";
-  note.textContent=prefecture+"는 "+region+" 권역에 포함됩니다. 아래는 선택 기간의 공개 일정 중 최신 40건입니다. 수치는 도도부현 개별 건수가 아닌 권역 합계입니다.";
-  if(!rows.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="선택 기간에 공개 일정이 없습니다.";list.appendChild(empty);return;}
-  rows.slice(0,40).forEach(function(x){
-   var card=document.createElement("div");card.className="region-event";
-   var name=document.createElement("strong");name.textContent=x.name||x.eventName||"이름 미등록";
-   var meta=document.createElement("small");meta.textContent=dateLabel(x.date)+(x.dateEnd&&x.dateEnd!==x.date?" ~ "+dateLabel(x.dateEnd):"")+(x.time?" · "+x.time:"")+" · "+x.venue;
-   var status=document.createElement("small");status.textContent=(x.status||"상태 미입력")+" · "+(x.certainty||"확정도 미입력");
-   card.append(name,meta,status);
-   if(x.pageUrl){var page=document.createElement("a");page.href=x.pageUrl;page.target="_blank";page.rel="noopener noreferrer";page.textContent="Notion 일정 ↗";card.appendChild(page);}
-   if(x.source){var source=document.createElement("a");source.href=x.source;source.target="_blank";source.rel="noopener noreferrer";source.textContent="일정 출처 ↗";source.style.marginLeft="10px";card.appendChild(source);}
-   list.appendChild(card);
-  });
-  if(rows.length>40){var more=document.createElement("div");more.className="empty";more.textContent="최신 40건 표시 · 권역 전체 "+fmt(rows.length)+"건";list.appendChild(more);}
+ var venueMap=null,venueGeo=null,venueMapLayer=null,venueMarkers=[],selectedVenue=null;
+ var venueRows=window.KVENUES&&Array.isArray(window.KVENUES.venues)?window.KVENUES.venues:[];
+ function notionPageKey(url){return String(url||"").split("?")[0].split("/").pop().replace(/-/g,"").toLowerCase();}
+ function venueSchedules(venue){
+  var key=notionPageKey(venue.pageUrl);
+  return scheduleData.filter(function(x){return notionPageKey(x.venueUrl)===key&&scheduleDateInRange(x)&&x.status!=="취소";});
  }
- function regionCountMap(){var map={};schedulesInRange().forEach(function(x){if(x.region)map[x.region]=(map[x.region]||0)+1;});return map;}
- function regionColor(n){return n>=150?"#6b9dd5":n>=50?"#477bb0":n>=10?"#315f8f":n>0?"#24415f":"#182536";}
- function renderRegionMap(){
-  var countsByRegion=regionCountMap(),rows=schedulesInRange(),known=rows.filter(function(x){return !!x.region;}).length;
-  $("region-coverage").textContent="권역 입력 "+fmt(known)+" / "+fmt(rows.length)+"건";
-  $("region-total").textContent=fmt(rows.length)+"건 · 권역 미입력 "+fmt(rows.length-known)+"건 · 취소 제외";
-  if(!regionLayer){renderRegionSelection();return;}
-  regionLayer.setStyle(function(feature){
-   var code=String(feature.id).padStart(2,"0"),region=prefectureRegions[code],n=countsByRegion[region]||0;
-   return{color:n?"#6d94c2":"#344255",weight:n?1.2:.8,opacity:1,fillColor:regionColor(n),fillOpacity:n?.9:.72};
-  });
-  regionLayer.eachLayer(function(layer){
-   var code=String(layer.feature.id).padStart(2,"0"),region=prefectureRegions[code],n=countsByRegion[region]||0,name=layer.feature.properties.name;
-   layer.unbindTooltip();layer.bindTooltip(name+" · "+region+" 권역 "+fmt(n)+"건");
-  });
-  renderRegionSelection();
+ function distinctVenueEvents(venue){
+  var ids={};
+  venueSchedules(venue).forEach(function(x){var key=notionPageKey(x.eventUrl);if(key)ids[key]=true;});
+  return Object.keys(ids).length;
  }
- function polygonBounds(polygon){
-  var bounds=[Infinity,Infinity,-Infinity,-Infinity];
-  function visit(node){
-   if(!Array.isArray(node))return;
-   if(typeof node[0]==="number"){
-    bounds[0]=Math.min(bounds[0],node[0]);bounds[1]=Math.min(bounds[1],node[1]);
-    bounds[2]=Math.max(bounds[2],node[0]);bounds[3]=Math.max(bounds[3],node[1]);
-    return;
-   }
-   node.forEach(visit);
+ function transformNationalPoint(lat,lng,code){
+  if(code==="01"||(lat>41&&lng>139)){
+   var cx=142.8,cy=43.5;
+   return {lat:42.2+(lat-cy)*.76,lng:142.0+(lng-cx)*.76};
   }
-  visit(polygon);return bounds;
+  if(code==="47"||(lat<29&&lng<131)){
+   var ox=127.7,oy=26.3;
+   return {lat:30.0+(lat-oy)*.55,lng:132.0+(lng-ox)*.55};
+  }
+  return {lat:lat,lng:lng};
+ }
+ function transformGeoNode(node,code){
+  if(!Array.isArray(node))return node;
+  if(typeof node[0]==="number"){
+   var p=transformNationalPoint(node[1],node[0],code);
+   return [p.lng,p.lat];
+  }
+  return node.map(function(child){return transformGeoNode(child,code);});
  }
  function trimTokyoRemoteIslands(geo){
   (geo.features||[]).forEach(function(feature){
    if(String(feature.id).padStart(2,"0")!=="13"||!feature.geometry||feature.geometry.type!=="MultiPolygon")return;
-   var mainlandBounds=[138.8,35.3,140.1,36.1];
-   feature.geometry.coordinates=feature.geometry.coordinates.filter(function(polygon){
-    var b=polygonBounds(polygon);
-    return b[0]<=mainlandBounds[2]&&b[2]>=mainlandBounds[0]&&b[1]<=mainlandBounds[3]&&b[3]>=mainlandBounds[1];
+   var bounds=[138.8,35.3,140.1,36.1];
+   feature.geometry.coordinates=feature.geometry.coordinates.filter(function(poly){
+    var b=[Infinity,Infinity,-Infinity,-Infinity];
+    (function walk(n){if(!Array.isArray(n))return;if(typeof n[0]==="number"){b[0]=Math.min(b[0],n[0]);b[1]=Math.min(b[1],n[1]);b[2]=Math.max(b[2],n[0]);b[3]=Math.max(b[3],n[1]);return;}n.forEach(walk);})(poly);
+    return b[0]<=bounds[2]&&b[2]>=bounds[0]&&b[1]<=bounds[3]&&b[3]>=bounds[1];
    });
   });
   return geo;
  }
- function initRegionMap(){
-  if(!window.L||!window.KSCHEDULES){$("region-event-list").textContent="지도 라이브러리 또는 Notion 일정 데이터를 불러오지 못했습니다.";return;}
-  fetch("japan_prefectures.geojson").then(function(response){if(!response.ok)throw new Error("map data unavailable");return response.json();}).then(function(geo){
-   geo=trimTokyoRemoteIslands(geo);
-   regionFeatures=geo.features||[];regionMap=L.map("region-map",{zoomControl:true,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,attributionControl:true});
-   regionLayer=L.geoJSON(geo,{style:function(feature){return{color:"#344255",weight:.8,fillColor:"#182536",fillOpacity:.72};},onEachFeature:function(feature,layer){layer.on("click",function(){selectedPrefecture=String(feature.id).padStart(2,"0");renderRegionMap();});}}).addTo(regionMap);
-   regionMap.fitBounds(regionLayer.getBounds(),{padding:[8,8]});regionMap.setMaxBounds(regionLayer.getBounds().pad(.08));
-   renderRegionMap();
-  }).catch(function(){ $("region-event-list").textContent="도도부현 지도 데이터를 불러오지 못했습니다.";});
+ function renderVenueSelection(venue){
+  selectedVenue=venue||null;
+  var title=$("venue-selected-title"),note=$("venue-selected-note"),list=$("venue-event-list");
+  list.replaceChildren();
+  if(!venue){title.textContent="장소를 선택해 주세요";note.textContent=venueRows.length?"검증 완료 좌표가 있는 장소만 지도에 표시합니다. 현재 지도 공개 점은 없습니다.":"venue_data.js가 아직 생성되지 않았습니다. Windows 로컬 동기화 후 좌표 검증이 완료된 장소부터 지도에 나타납니다.";return;}
+  var rows=venueSchedules(venue);
+  title.textContent=venue.name;
+  note.textContent=[venue.address,venue.region,venue.type].filter(Boolean).join(" · ")+" · 고유 이벤트 "+fmt(distinctVenueEvents(venue))+"건 · 개별 일정 "+fmt(rows.length)+"건";
+  if(!rows.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="선택 기간에 연결된 공개 일정이 없습니다.";list.appendChild(empty);return;}
+  rows.sort(function(a,b){return a.date.localeCompare(b.date)||String(a.time||"").localeCompare(String(b.time||""));});
+  rows.forEach(function(x){
+   var card=document.createElement("div");card.className="region-event";
+   var name=document.createElement("strong");name.textContent=x.name||x.eventName||"이벤트명 미등록";
+   var meta=document.createElement("small");meta.textContent=dateLabel(x.date)+(x.time?" · "+x.time:"")+" · "+(x.venue||venue.name);
+   card.append(name,meta);
+   if(x.pageUrl){var link=document.createElement("a");link.href=x.pageUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Notion 일정 ↗";card.appendChild(link);}
+   if(x.source){var source=document.createElement("a");source.href=x.source;source.target="_blank";source.rel="noopener noreferrer";source.textContent="일정 출처 ↗";source.style.marginLeft="10px";card.appendChild(source);}
+   list.appendChild(card);
+  });
+ }
+ function renderVenueMap(){
+  var mode=$("venue-map-mode").value,region=$("venue-region-select").value;
+  $("venue-region-select").disabled=mode!=="regional";
+  var mapped=venueRows.filter(function(v){return v.mapVisible===true&&v.verification==="검증 완료"&&Number.isFinite(v.lat)&&Number.isFinite(v.lng);});
+  $("venue-coverage").textContent="좌표 검증 "+fmt(mapped.length)+" / 장소 후보 "+fmt(venueRows.length);
+  var inRange=mapped.filter(function(v){return mode!=="regional"||v.region===region;});
+  var scheduleCount=inRange.reduce(function(n,v){return n+venueSchedules(v).length;},0);
+  $("venue-map-total").textContent="장소 "+fmt(inRange.length)+" · 일정 "+fmt(scheduleCount);
+  if(!venueGeo||!window.L)return;
+  if(venueMap){venueMap.remove();venueMap=null;}
+  venueMap=L.map("venue-map-canvas",{zoomControl:true,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,attributionControl:true});
+  var geo=JSON.parse(JSON.stringify(venueGeo));
+  trimTokyoRemoteIslands(geo);
+  if(mode==="national"){
+   geo.features.forEach(function(f){var code=String(f.id).padStart(2,"0");if(f.geometry)f.geometry.coordinates=transformGeoNode(f.geometry.coordinates,code);});
+  }else{
+   geo.features=geo.features.filter(function(f){return prefectureRegions[String(f.id).padStart(2,"0")]===region;});
+  }
+  venueMapLayer=L.geoJSON(geo,{style:function(){return{color:"#60758e",weight:1,opacity:.9,fillColor:"#182c40",fillOpacity:.7};}}).addTo(venueMap);
+  var bounds=venueMapLayer.getBounds();
+  if(bounds.isValid())venueMap.fitBounds(bounds,{padding:[12,12]});
+  venueMarkers=[];
+  inRange.forEach(function(v){
+   var p=mode==="national"?transformNationalPoint(v.lat,v.lng):{lat:v.lat,lng:v.lng};
+   var count=distinctVenueEvents(v),radius=Math.min(17,4+Math.sqrt(count)*2.2);
+   var marker=L.circleMarker([p.lat,p.lng],{radius:radius,color:"#c3e0f5",weight:1.4,fillColor:"#6e9fc8",fillOpacity:.88});
+   marker.bindTooltip(v.name,{direction:"top",opacity:.96});
+   marker.on("click",function(){renderVenueSelection(v);});
+   marker.addTo(venueMap);venueMarkers.push(marker);
+  });
+  if(!inRange.length){
+   $("venue-map-caption").textContent=venueRows.length?"장소 후보 "+fmt(venueRows.length)+"개 · 주소·좌표 검증 완료 후 지도에 표시됩니다. 현재 공개 지도 점 0개.":"장소 데이터 파일이 아직 없습니다. Windows 로컬 동기화 후 다시 확인해 주세요.";
+   renderVenueSelection(null);
+  }else{
+   $("venue-map-caption").textContent=mode==="national"?"전국 개요 · 도식 지도 · 실제 시설 좌표를 동일 변환해 표시":"지역 상세 · 실제 위도·경도 기반 · "+region;
+   renderVenueSelection(selectedVenue&&inRange.some(function(v){return v.pageUrl===selectedVenue.pageUrl;})?selectedVenue:null);
+  }
+ }
+ function initVenueMap(){
+  if(!window.L){$("venue-event-list").textContent="지도 라이브러리를 불러오지 못했습니다.";return;}
+  fetch("japan_prefectures.geojson").then(function(r){if(!r.ok)throw new Error("map data unavailable");return r.json();}).then(function(geo){
+   venueGeo=geo;
+   $("venue-map-mode").addEventListener("change",renderVenueMap);
+   $("venue-region-select").addEventListener("change",renderVenueMap);
+   renderVenueMap();
+  }).catch(function(){
+   $("venue-event-list").textContent="일본 지도 경계 데이터를 불러오지 못했습니다.";
+  });
  }
  $("updated").textContent="DATA / "+D.generatedAt;
  initPeriodControls();
  $("period-preset").addEventListener("change",updateRange);
  $("period-start").addEventListener("change",setPresetFromDates);$("period-end").addEventListener("change",setPresetFromDates);
  $("search").addEventListener("input",function(e){query=e.target.value.trim();renderSchedule();});
- initRegionMap();
+ initVenueMap();
  renderAll();
 })();
 </script>
