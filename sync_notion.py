@@ -114,22 +114,28 @@ def main():
     for page in fetch(token,SCHEDULE_DB):
         if page.get("archived") or page.get("in_trash"): continue
         p=page.get("properties",{})
-        require_properties(p,["노출대상","공연일","일정명","이벤트"],"Schedule")
+        require_properties(p,["노출대상","공연일","일정명","이벤트","공연 상태"],"Schedule")
         def prop(name): return value(p.get(name,{}))
-        # Match the public Notion view: expose only rows whose formula checkbox is true.
-        if prop("노출대상") is not True: continue
         d=prop("공연일"); d=d if isinstance(d,dict) else {}
+        schedule_start=(d.get("start") or "")[:10]
+        schedule_end=(d.get("end") or "")[:10]
+        schedule_status=str(prop("공연 상태") or "").strip()
+        is_public=prop("노출대상") is True
+        is_historical=bool(schedule_start and (schedule_end or schedule_start)<generated)
+        is_closed=schedule_status=="종료"
+        # Keep formula-exposed schedules and preserve every past/closed performance in the archive.
+        if not (is_public or is_historical or is_closed): continue
         relations=prop("이벤트"); relations=relations if isinstance(relations,list) else []
         item={
             "name":str(prop("일정명") or "").strip(),
             "eventName":str(prop("원문 이벤트명") or "").strip(),
             "venue":str(prop("공연장") or "").strip(),
-            "date":(d.get("start") or "")[:10],
-            "dateEnd":(d.get("end") or "")[:10],
+            "date":schedule_start,
+            "dateEnd":schedule_end,
             "time":str(prop("공연 시작시간") or "").strip(),
             "region":str(prop("지역") or "").strip(),
             "category":str(prop("한류 카테고리") or "").strip(),
-            "status":str(prop("공연 상태") or "").strip(),
+            "status":schedule_status,
             "certainty":str(prop("일정 확정도") or "").strip(),
             "connection":str(prop("이벤트 연결상태") or "").strip(),
             "source":str(prop("일정 출처") or "").strip(),
@@ -148,7 +154,7 @@ def main():
     if len(schedules)<min_schedules:
         raise RuntimeError("Safety stop: "+str(len(schedules))+" public schedule records; minimum "+str(min_schedules))
     schedules.sort(key=lambda x:(x["date"],x["time"],x["name"]))
-    schedule_payload={"generatedAt":generated,"source":"Notion 일본 한류 공연 일정 / 노출대상=true","total":len(schedules),"schedules":schedules}
+    schedule_payload={"generatedAt":generated,"source":"Notion 일본 한류 공연 일정 / 노출대상=true + 과거·종료 이력","total":len(schedules),"schedules":schedules}
     schedule_output="window.KSCHEDULES="+json.dumps(schedule_payload,ensure_ascii=False,separators=(",",":"))+";\n"
 
     event_ids=unique_page_ids(events,"Event")
