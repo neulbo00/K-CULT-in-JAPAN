@@ -75,7 +75,7 @@ def main():
         if page.get("archived") or page.get("in_trash"): continue
         p=page.get("properties",{}); v={k:value(p.get(n,{})) for k,n in FIELDS.items()}
         d=v["date"] if isinstance(v["date"],dict) else {}
-        item={"name":str(v["name"] or "").strip(),"type":str(v["type"] or "").strip(),"start":(d.get("start") or "")[:10],"end":(d.get("end") or "")[:10],"category":str(v["category"] or "").strip(),"promoter":str(v["promoter"] or "").strip(),"source":str(v["source"] or "").strip(),"artist":str(v["artist"] or "").strip()}
+        item={"name":str(v["name"] or "").strip(),"type":str(v["type"] or "").strip(),"start":(d.get("start") or "")[:10],"end":(d.get("end") or "")[:10],"category":str(v["category"] or "").strip(),"promoter":str(v["promoter"] or "").strip(),"source":str(v["source"] or "").strip(),"artist":str(v["artist"] or "").strip(),"pageUrl":notion_url(page.get("id",""))}
         if item["name"]:
             if item["start"]: date.fromisoformat(item["start"])
             if item["end"]: date.fromisoformat(item["end"])
