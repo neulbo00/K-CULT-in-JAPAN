@@ -95,3 +95,87 @@ Notion 연결을 통해 마스터 DB 스키마와 2026년 공연 날짜 기준 �
 - 2026-11-27 PR #2를 main에 squash merge 완료. Merge commit: `259a172040ed2a1a7e2d1bb2ef2a42886a0d3e66`.
 - main에서 `index.html`과 `data.js`를 다시 읽어 기간 필터, 아카이브 UI, 전체 311건 데이터, 그래프 막대 표시 CSS 반영을 확인했다.
 - 이 실행 환경의 웹 페이지 열람이 차단되어 GitHub Pages의 실제 브라우저 렌더링/배포 완료 여부는 직접 확인하지 못했다. 사용자가 공개 URL에서 화면을 확인할 수 있도록 main 반영을 완료했으며, 브라우저 확인은 별도 항목으로 남긴다.
+
+
+## Windows 로컬 Notion 자동 동기화 및 공개 페이지 확인 (2026-11-27)
+
+### 동기화 환경
+- 자동 동기화는 Cloudflare Worker 없이 기존 Windows PC에서 실행하는 방식으로 유지한다.
+- 프로젝트 경로: `C:\\Users\\neulb\\OneDrive\\Documents\\K-CULT-in-JAPAN`
+- Notion API 인증 정보는 로컬 `.env`에만 보관한다. 실제 토큰 및 데이터베이스 ID 값은 작업 일지에 기록하지 않는다.
+- `NOTION.env`는 사용하지 않으며, 인증 파일은 `.env` 단일 파일을 기준으로 한다.
+- `.gitignore`에 `.env`, `.env.*`, `NOTION.env` 등이 등록되어 있고, `git ls-files .env NOTION.env` 결과가 비어 있어 해당 비밀 파일은 Git 추적 대상이 아님을 확인했다.
+
+### 자동 실행 구성 및 테스트
+- 작업 스케줄러 작업명: `K-CULT Notion Daily Sync`
+- 실행 명령: 프로젝트의 `sync.bat`를 `cmd.exe /c`로 실행
+- 실행 스크립트: `sync.bat` → `sync_notion.py`
+- 예약 실행: 매일 오전 06:00 (일본 시간)
+- 작업 설정: 시작 시각을 놓친 경우 실행(StartWhenAvailable), 최대 실행 시간 15분, 중복 실행은 새 인스턴스를 시작하지 않음(IgnoreNew).
+- 2026-11-27 22:35경 작업 스케줄러에서 수동 실행 테스트를 실시했다.
+- 확인 결과: `LastTaskResult = 0`, 작업 상태 `Ready`, 다음 실행 예정은 2026-11-28 06:00.
+- 로그에는 2026-11-27 22:24 실행에서 311건 동기화 완료, 22:35 실행에서 변경 사항이 없어 GitHub 업데이트를 건너뛴 것으로 기록되어 있다.
+- 변경 사항이 없을 때 커밋/푸시를 생략하는 동작은 정상으로 판단한다.
+
+### GitHub 및 공개 페이지 확인
+- 로컬 `main`과 `origin/main`이 일치하는 상태를 확인했다.
+- GitHub 원격 `main`의 최신 커밋은 `94e0f95a5e30d7f30c7bd2d74a78f7ce9bb84503`이며, 해당 커밋의 `data.js`에 `generatedAt: 2026-11-27`, `total: 311`이 기록되어 있다.
+- 사용자가 공개 페이지(https://neulbo00.github.io/K-CULT-in-JAPAN/)에 접속해 화면 표시와 데이터 기준일 2026-11-27을 확인했다.
+- 공개 페이지에 표시되는 283건은 전체 데이터 수가 아니라 기본 선택 연도인 2026년의 이벤트 수로 해석하는 것이 맞다.
+- 전체 311건과 2026년 283건은 서로 다른 집계 기준이며, 기존 Notion 교차검증 결과의 연도별 구성(2025년 7건, 2026년 283건, 2027년 20건, 시작일 미등록 1건)과 부합한다. 날짜가 등록된 연도별 합계 310건에 미등록 1건을 더하면 전체 311건이다.
+- 따라서 공개 페이지의 283 표시를 데이터 누락으로 판단하지 않는다. 현 시점에서 해당 숫자 불일치에 대한 코드 수정은 하지 않는다.
+
+### 현재 결론 및 후속 확인
+- Notion → Windows 로컬 데이터 생성 → GitHub main push → GitHub Pages 공개 페이지 표시의 기본 흐름은 수동 실행 테스트와 사용자 브라우저 확인을 통해 정상 동작한 것으로 판단한다.
+- 매일 오전 06:00 자동 실행은 설정되어 있으며, 다음 예약 실행(2026-11-28 06:00) 이후 `logs\\sync.log`, 작업 스케줄러의 마지막 실행 결과, GitHub 커밋 변경 여부를 확인한다.
+- PC가 꺼져 있거나 사용자가 로그아웃한 상태에서의 실행 가능 여부는 현재 확인 범위에 포함되지 않았다. 작업 스케줄러의 Principal이 Interactive이므로, 무인/로그아웃 실행 보장은 별도 검증이 필요하다.
+- 이번 확인에서는 `index.html`, `data.js`, 동기화 스크립트의 기능 변경을 수행하지 않았다. 작업 일지에 상태만 추가했다.
+
+
+## 2026-11-27 대시보드 의미 명확화 및 프로모터 표기 통합
+
+### 작업 배경
+- 공개 인포 평가에서 기간 통계 카드의 의미, 미분류 데이터 가시성, 월별 추이 해석, 프로모터 표기 분산 문제가 확인되었다.
+- 기존 작업 기록은 이 파일에 계속 누적한다. Notion은 원본 이벤트 데이터베이스이며, 작업 이력의 기준 저장소는 GitHub로 유지한다.
+
+### 대시보드 수정
+- `TOTAL EVENTS`를 `PERIOD EVENTS`로 변경하고, 선택 기간에 공연 시작일이 포함된 건수임을 보조 문구에 명시했다.
+- `UPCOMING LIST`를 `예정 · 진행 중`으로 변경하고, 선택 기간 내 아직 종료되지 않은 이벤트 건수임을 설명했다.
+- 카테고리 미분류 건수와 비율을 선택 기간에 따라 동적으로 표시한다.
+- 월별 추이에서 선택 기간 중 등록 건수가 가장 많은 2개월을 안내한다. 기준일 이후 월에는 예정 일정이 포함될 수 있음을 함께 설명한다.
+
+### 프로모터 표기 정규화
+- 원본 `data.js`와 Notion 레코드는 변경하지 않는다. 화면의 프로모터 통계 집계 단계에서만 명확한 표기 변형을 대표명으로 묶는다.
+- 적용한 별칭 그룹:
+  - `FC LIVE ENTERTAINMENT` ← `FCLIVE ENTERTAINMENT`
+  - `NATURESPACE JAPAN` ← `NATURESPACE`, `NATURESPACE Japan`
+  - `PLUSWIN` ← `PLUSWIN株式会社`
+  - `KISS Entertainment` ← `KISS Entertainment Inc.`
+  - `FRAU INTERNATIONAL` ← `株式会社フラウ・インターナショナル`
+  - `JJ Bliss` ← `合同会社 JJ Bliss`
+  - `Chapter-I` ← `株式会社Chapter-I`
+  - `UNIVERSAL MUSIC JAPAN` ← `Universal Music Japan`
+  - `IMX` ← `株式会社インタラクティブメディアミックス`, `株式会社インタラクティブメディアミックス（IMX）`
+  - `J HARMONY` ← `株式会社 J HARMONY`, `J HARMONY`
+  - `WORLD ENTERTAINMENT` ← `WORLD ENTERTAINMENT合同会社`
+- 여러 주최·운영사가 함께 적힌 복합 표기는 임의 분리하거나 단일 업체로 합치지 않았다. 예: `FC LIVE ENTERTAINMENT / FCLIVE ROOKIE`, `NATURESPACE Japan / trendMe`, `CJ ENM / CJ ENM Japan` 등은 별도 표기로 유지한다.
+- 이 정규화는 표시·집계용이며, Notion 원본 프로퍼티 및 공개 데이터 파일의 원문은 보존한다.
+
+### 데이터 대조 (2026-11-27 기준)
+- 전체 DB 311건, 2026년 시작일 기준 283건, 예정·진행 중 120건, 카테고리 미분류 35건(12.4%)은 기존 값과 일치한다.
+- 2026년 기간의 대표명 통합 후 프로모터 예시: FC LIVE ENTERTAINMENT 24건, NATURESPACE JAPAN 15건, PLUSWIN 14건, KISS Entertainment 14건.
+- 프로모터 통합은 통계 표시에서만 수행하며 이벤트 총계 및 유형·카테고리 합계에는 영향을 주지 않는다.
+
+### GitHub 반영 절차
+- 기존 PR #4에 프로모터 별칭 집계 로직과 이 작업 기록을 추가한다.
+- `data.js` 및 동기화 스크립트 변경은 없다.
+- 병합 후 main의 파일 내용과 GitHub Pages 공개 반영 여부를 별도로 확인한다.
+
+
+### 병합 결과 및 공개 반영 확인
+- 2026-11-27 PR #4를 squash merge 완료했다.
+- Merge commit: `61ae1d1a5087bf1de9ee1035e077c103327a6037`.
+- GitHub main에서 `index.html`에 기간 카드 명칭, 미분류 안내, 월별 해설, 프로모터 별칭 집계 로직이 반영된 것을 다시 읽어 확인했다.
+- GitHub main의 작업 기록 파일에도 본 작업 내역이 반영된 것을 확인했다.
+- `data.js`는 기존 SHA 및 전체 311건이 그대로 유지되어 데이터 원본 변경이 없음을 확인했다.
+- GitHub Pages 공개 URL에 대한 외부 브라우저 접근은 이 실행 환경에서 실패했고, 해당 커밋에 연결된 GitHub Actions 배포 workflow run도 조회되지 않았다. 따라서 main 병합은 완료했으나 실제 Pages 배포 완료 및 브라우저 화면 반영은 아직 확인되지 않았다. 공개 URL에서 최종 확인이 필요하다.
