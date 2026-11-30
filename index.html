@@ -371,7 +371,7 @@ body{
  function renderSchedule(){
   var all=archiveRowsInRange(),list=all.filter(function(e){
    var matchStatus=status==="전체"||e.statusLabel===status;
-   var matchType=typeFilter==="전체"||e.type===typeFilter;
+   var matchType=typeFilter==="전체"||(typeFilter==="미분류"?!e.type:e.type===typeFilter);
    var matchCat=catFilter==="전체"||(e.category||"미분류")===catFilter;
    var hay=[e.name,e.eventName,e.artist,e.promoter,e.venue,e.type,e.category].join(" ").toLowerCase();
    return matchStatus&&matchType&&matchCat&&(!query||hay.indexOf(query.toLowerCase())!==-1);
