@@ -5,3 +5,4 @@ NOTION.env
 logs/
 __pycache__/
 *.py[cod]
+node_modules/

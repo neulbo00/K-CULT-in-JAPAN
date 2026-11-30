@@ -53,6 +53,25 @@ def fetch(token,db):
 def notion_url(page_id):
     return "https://www.notion.so/"+page_id.replace("-","") if page_id else ""
 
+def notion_page_key(url):
+    return str(url or "").split("?",1)[0].rstrip("/").rsplit("/",1)[-1].replace("-","").lower()
+
+def require_properties(properties, names, label):
+    missing=[name for name in names if name not in properties]
+    if missing:
+        raise RuntimeError(label+" DB properties missing: "+", ".join(missing)+" (Notion property names may have changed)")
+
+def unique_page_ids(rows, label):
+    seen=set()
+    for row in rows:
+        key=notion_page_key(row.get("pageUrl"))
+        if not key:
+            raise RuntimeError(label+" record has no Notion page ID: "+str(row.get("name","")))
+        if key in seen:
+            raise RuntimeError(label+" duplicate Notion page ID: "+key)
+        seen.add(key)
+    return seen
+
 def git(*args):
     p=subprocess.run(["git",*args],cwd=ROOT,text=True,capture_output=True)
     if p.returncode: raise RuntimeError("git "+" ".join(args)+" failed: "+p.stderr.strip())
@@ -73,13 +92,18 @@ def main():
     events=[]
     for page in fetch(token,DB):
         if page.get("archived") or page.get("in_trash"): continue
-        p=page.get("properties",{}); v={k:value(p.get(n,{})) for k,n in FIELDS.items()}
+        p=page.get("properties",{})
+        require_properties(p,list(FIELDS.values()),"Event")
+        v={k:value(p.get(n,{})) for k,n in FIELDS.items()}
         d=v["date"] if isinstance(v["date"],dict) else {}
         item={"name":str(v["name"] or "").strip(),"type":str(v["type"] or "").strip(),"start":(d.get("start") or "")[:10],"end":(d.get("end") or "")[:10],"category":str(v["category"] or "").strip(),"promoter":str(v["promoter"] or "").strip(),"source":str(v["source"] or "").strip(),"artist":str(v["artist"] or "").strip(),"pageUrl":notion_url(page.get("id",""))}
-        if item["name"]:
-            if item["start"]: date.fromisoformat(item["start"])
-            if item["end"]: date.fromisoformat(item["end"])
-            events.append(item)
+        if not item["name"]:
+            raise RuntimeError("Event record has an empty title; refusing to publish incomplete data.")
+        if item["start"]: date.fromisoformat(item["start"])
+        if item["end"]: date.fromisoformat(item["end"])
+        if item["end"] and (not item["start"] or item["end"]<item["start"]):
+            raise RuntimeError("Event date range is invalid: "+item["name"]+" ("+item["start"]+" ~ "+item["end"]+")")
+        events.append(item)
     minimum=int(os.getenv("SYNC_MIN_RECORDS","250"))
     if len(events)<minimum: raise RuntimeError("Safety stop: "+str(len(events))+" event records; minimum "+str(minimum))
     events.sort(key=lambda x:(x["start"] or "9999-99-99",x["name"]))
@@ -90,6 +114,7 @@ def main():
     for page in fetch(token,SCHEDULE_DB):
         if page.get("archived") or page.get("in_trash"): continue
         p=page.get("properties",{})
+        require_properties(p,["노출대상","공연일","일정명","이벤트"],"Schedule")
         def prop(name): return value(p.get(name,{}))
         # Match the public Notion view: expose only rows whose formula checkbox is true.
         if prop("노출대상") is not True: continue
@@ -111,10 +136,14 @@ def main():
             "pageUrl":page.get("url") or notion_url(page.get("id","")),
             "eventUrl":notion_url(relations[0]) if relations else ""
         }
-        if item["name"] and item["date"]:
-            date.fromisoformat(item["date"])
-            if item["dateEnd"]: date.fromisoformat(item["dateEnd"])
-            schedules.append(item)
+        if not item["name"] or not item["date"]:
+            raise RuntimeError("Public schedule is missing its title or show date; refusing to silently omit it: "+str(item["name"]))
+        date.fromisoformat(item["date"])
+        if item["dateEnd"]:
+            date.fromisoformat(item["dateEnd"])
+            if item["dateEnd"]<item["date"]:
+                raise RuntimeError("Schedule date range is invalid: "+item["name"]+" ("+item["date"]+" ~ "+item["dateEnd"]+")")
+        schedules.append(item)
     min_schedules=int(os.getenv("SYNC_MIN_SCHEDULES","100"))
     if len(schedules)<min_schedules:
         raise RuntimeError("Safety stop: "+str(len(schedules))+" public schedule records; minimum "+str(min_schedules))
@@ -122,23 +151,39 @@ def main():
     schedule_payload={"generatedAt":generated,"source":"Notion 일본 한류 공연 일정 / 노출대상=true","total":len(schedules),"schedules":schedules}
     schedule_output="window.KSCHEDULES="+json.dumps(schedule_payload,ensure_ascii=False,separators=(",",":"))+";\n"
 
+    event_ids=unique_page_ids(events,"Event")
+    unique_page_ids(schedules,"Schedule")
+    orphan_relations=[x for x in schedules if x.get("eventUrl") and notion_page_key(x["eventUrl"]) not in event_ids]
+    if orphan_relations:
+        examples=", ".join(x.get("name","") for x in orphan_relations[:5])
+        raise RuntimeError("Public schedules contain "+str(len(orphan_relations))+" Relation(s) that do not resolve to an exported event master: "+examples)
+    missing_relations=sum(1 for x in schedules if not x.get("eventUrl"))
+    if missing_relations:
+        print("WARNING:",missing_relations,"public schedule(s) have no event Relation; standalone schedule records will remain public.")
+
     event_old=read_payload("data.js","window.KDATA")
     schedule_old=read_payload("schedule_data.js","window.KSCHEDULES")
-    event_changed=not event_old or event_old.get("events")!=events or event_old.get("generatedAt")!=generated
-    schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules or schedule_old.get("generatedAt")!=generated
+    event_changed=not event_old or event_old.get("events")!=events
+    schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules
     if not event_changed and not schedule_changed:
-        print("No event or schedule changes; GitHub update skipped."); return
+        print("No event or schedule content changes; GitHub update skipped."); return
 
     if git("branch","--show-current")!="main":
         raise RuntimeError("Safety stop: current branch must be main.")
-    if event_changed: (ROOT/"data.js").write_text(event_output,encoding="utf-8",newline="\n")
-    if schedule_changed: (ROOT/"schedule_data.js").write_text(schedule_output,encoding="utf-8",newline="\n")
-    paths=[]
-    if event_changed: paths.append("data.js")
-    if schedule_changed: paths.append("schedule_data.js")
+    # Never absorb unrelated staged work into the automated data commit.
+    staged=subprocess.run(["git","diff","--cached","--quiet"],cwd=ROOT)
+    if staged.returncode==1:
+        raise RuntimeError("Safety stop: staged changes already exist. Commit or unstage them before running sync.")
+    if staged.returncode!=0:
+        raise RuntimeError("Could not inspect the Git staging area.")
+    # Keep both generated files on the same successful sync date.
+    (ROOT/"data.js").write_text(event_output,encoding="utf-8",newline="\n")
+    (ROOT/"schedule_data.js").write_text(schedule_output,encoding="utf-8",newline="\n")
+    paths=["data.js","schedule_data.js"]
     git("add","--",*paths)
-    if not git("status","--porcelain","--",*paths):
-        print("No staged changes."); return
+    staged_paths=git("diff","--cached","--name-only").splitlines()
+    if sorted(staged_paths)!=sorted(paths):
+        raise RuntimeError("Safety stop: unexpected staged paths: "+", ".join(staged_paths))
     git("commit","-m","data: sync Notion events and schedules "+generated)
     git("push","origin","main")
     print("Synced",len(events),"events and",len(schedules),"public schedules. GitHub Pages deployment will follow.")
