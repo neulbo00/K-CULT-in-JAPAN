@@ -340,3 +340,53 @@
 - 남은 지도 위치 검증 90곳, 진행률 59/149 = 39.6%.
 - GitHub main의 `venue_data.js`는 아직 이전 동기화 스냅샷 38곳이다. Windows 로컬 동기화 전이므로 공개 지도에 이번 4곳이 반영된 상태는 아니다.
 
+## 2026-12-01 좌표 검증 추가 배치: 26곳
+
+### 조사 기준
+- Notion 「일본 한류 개최 장소」의 「주소 확인」 장소 중 공식 시설·운영기관 Access 페이지에 포함된 Google Maps 링크/임베드 또는 공식 지도 링크에서 시설 위치를 확인할 수 있는 항목을 추가 조사했다.
+- 좌표 기준은 모두 「기타」다. 공식 지도상의 시설 위치·지도 핀·지도 중심 좌표이며, 건물 중심 또는 대표 출입구라고 확인하지 않은 좌표를 그렇게 단정하지 않는다.
+- 복합시설·상업시설·같은 건물의 별도 홀은 공식 지도가 개별 홀 출입구를 구분하지 않는 경우 단지/건물 위치 좌표를 사용했다. 원본 레코드와 공개 일정 Relation은 병합하지 않았다.
+
+### 추가 확인 좌표
+
+| 장소 | 위도 | 경도 | 공식 좌표 확인 페이지 |
+|---|---:|---:|---|
+| 広島文化学園HBGホール | 34.3887846 | 132.4487744 | https://h-bkk.jp/access/ |
+| アリオ川口 1F センターコート | 35.8072979 | 139.7139353 | https://kawaguchi.ario.jp/information/access/ |
+| 愛媛県県民文化会館 メインホール | 33.8484796 | 132.7798166 | https://www.kenbun.jp/access/ |
+| 福井フェニックスプラザ エルピス 大ホール | 36.07407280829363 | 136.21496827624472 | https://fukui-phoenixplaza.jp/access/ |
+| ベルサール渋谷ガーデン | 35.6538781 | 139.6938606 | https://www.bellesalle.co.jp/shisetsu/shibuya/bs_shibuyagarden/ |
+| ベルサール渋谷ガーデン B1F | 35.6538781 | 139.6938606 | https://www.bellesalle.co.jp/shisetsu/shibuya/bs_shibuyagarden/ |
+| ベルサール虎ノ門 | 35.6697 | 139.7455741 | https://www.bellesalle.co.jp/shisetsu/roppongi/bs_toranomon/ |
+| ニッショーホール | 35.667821784486186 | 139.7420248389244 | https://nissho-hall.jp/accesmap |
+| 大田文化の森ホール | 35.579234943166426 | 139.71811336531107 | https://www.ota-bunka.or.jp/facilities/bunka/access |
+| 札幌文化芸術劇場 hitaru | 43.06334865758717 | 141.35553500244677 | https://www.sapporo-community-plaza.jp/access.html |
+| 帯広市民文化ホール | 42.919063 | 143.198447 | https://www.city.obihiro.hokkaido.jp/shisei/shisetsu/bunka/1001720.html |
+| 長良川国際会議場 メインホール | 35.4412016 | 136.7684552 | https://www.g-ncc.jp/access/areamap-3/ |
+| VAMPKIN | 35.7138631 | 139.793099 | https://vampkin.jp/map/ |
+| あべのキューズモール 3F スカイコート | 34.6453267 | 135.511683 | https://qs-mall.jp/abeno/access/ |
+| スイスホテル南海大阪 浪華の間 | 34.66416178517212 | 135.49856917599024 | https://swissotelnankaiosaka.jp/access/ |
+| グランキューブ大阪 | 34.689383 | 135.4862 | https://www.gco.co.jp/visitor/access/ |
+| 大阪国際会議場 メインホール（グランキューブ大阪） | 34.689383 | 135.4862 | https://www.gco.co.jp/visitor/access/ |
+| インテックス大阪 3号館 | 34.6372894 | 135.4198859 | https://www.intex-osaka.com/jp/access/?id=pc |
+| インテックス大阪 5号館 | 34.6372894 | 135.4198859 | https://www.intex-osaka.com/jp/access/?id=pc |
+| 麻布バルーン | 35.657105831296946 | 139.73670347698874 | https://azabuballoon.com/access/ |
+| 神戸国際会館こくさいホール | 34.69201888043673 | 135.19369191523202 | https://www.kih.co.jp/access/index |
+| シアターマーキュリー新宿 | 35.69093543704633 | 139.70187571560484 | https://theatre-mercury.com/ |
+| ラゾーナ川崎プラザ 2F ルーファ広場 | 35.5331505 | 139.6958814 | https://mitsui-shopping-park.com/lazona-kawasaki/access/index.html |
+| クロコくんホール | 35.09574863807902 | 136.92274718499027 | https://www.nespa.or.jp/sports-plaza/hall/access/ |
+| 仙台サンプラザホール | 38.257829 | 140.894134 | https://www.sendai-sunplaza.com/access/ |
+| 北九州メッセ | 33.889633 | 130.88097163503733 | https://hello-kitakyushu.or.jp/access/ |
+
+### Notion 반영 및 재집계
+- 26개 페이지 모두 위도·경도, 좌표 확인 출처 URL, 좌표 기준 「기타」, 위치 검증 상태 「검증 완료」, 지도 표시 켬, 최종 확인일 2026-12-01로 갱신했다.
+- 동일 건물/단지 내 별도 레코드는 같은 지도 위치 좌표를 사용하되 원본 레코드 및 Relation은 그대로 유지했다.
+- Notion 저장 View 재조회 결과: 활성 장소 149곳, 검증 완료 85곳, 주소 확인 46곳, 미수집 18곳, 좌표 후보 0곳. 검증 완료 85곳은 모두 지도 표시 켬 및 위도·경도 보유 상태다.
+- 진행률 85/149 = 57.0%. 남은 지도 검증은 64곳(주소 확인 46 + 미수집 18).
+- 「지도 공개 후보」, 「주소 확인 후 좌표 대기」, 「주소·좌표 검증 대기」 저장 View를 각각 조회해 수치를 교차 확인했다.
+
+### GitHub 공개 반영 상태
+- GitHub main의 `venue_data.js`는 generatedAt 2026-12-01, 전체 149곳 중 검증 완료·지도 표시 38곳이다. 이번 Notion 갱신은 아직 생성 파일에 반영되지 않았다.
+- Windows 로컬 `sync.bat` 실행은 이 세션에서 하지 않았다. 자동 생성 파일을 수작업 편집하지 않았다.
+- 따라서 Notion 기준 85곳과 공개 데이터 기준 38곳은 구분한다. GitHub Pages 지도에 85개 마커가 반영됐다고 판정하지 않는다.
+
