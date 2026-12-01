@@ -845,3 +845,25 @@
 - Notion 「노출대상」 Formula의 실제 계산값과 Formula 식을 확인한다.
 - 8회차 모두 공개 대상이어야 한다는 운영 기준을 재확인한 뒤, Formula 조건 또는 개별 일정 속성을 수정할지 결정한다.
 - 수정 후 Windows에서 sync.bat 재실행, schedule_data.js에 8회차 포함 여부, 장소별 scheduleUrls, GitHub Actions 및 Pages 배포를 재검증한다.
+
+
+## 2026-12-02 ME:I WAY 공개 일정 누락 재검증 및 원인 조사 보완
+
+### 앞선 조사 내용 정정
+- 직전 기록에서 “기존 고베·후쿠오카 4개 행의 개최 장소 Relation이 일부 비어 있다”고 기재했으나, 이번에 일정 DB SQL 결과와 개별 페이지 fetch를 다시 확인한 결과 ME:I WAY 8개 행 모두 아티스트 Relation, 이벤트 Relation, 개최 장소 Relation이 각각 연결되어 있었다. 해당 이전 판단은 취소한다.
+- 도쿄 8/1·8/2는 有明アリーナ 장소 페이지, 센다이 8/22·8/23은 ゼビオアリーナ仙台 장소 페이지로 연결되어 있다. 4개 신규 행 모두 이벤트 연결상태=연결완료, 일정 확정도=확정, 한류 카테고리=K-POP, 공연 상태=종료로 저장되어 있음을 개별 fetch에서 확인했다.
+- 기존 고베·후쿠오카 4행도 ME:I 아티스트와 ME:I WAY 이벤트 Relation이 저장된 것을 Notion 검색 및 운영 메모의 기존 기록으로 확인했다.
+
+### 공개 산출물과 필터 조건
+- GitHub main의 `schedule_data.js`는 generatedAt=2026-12-02, total=574이며 ME:I WAY 8개 회차가 포함되지 않았다.
+- `sync_notion.py` 128~171행은 Notion 일정 DB 전체를 페이지네이션으로 조회하고, `노출대상` Formula 값이 Python boolean `True`인 행만 공개 일정으로 출력한다. 따라서 현재 직접 확인된 불일치는 Notion 일정 원본 8행의 존재 및 Relation 저장 상태와 공개 산출물의 누락이다.
+- Notion 데이터소스 스키마에서 `노출대상`은 Formula이고 SQL 조회 불가 속성으로 표시된다. 개별 Notion page fetch에서도 계산값 대신 `formulaResult://...` 참조만 반환된다.
+- Formula 결과 조회를 위해 rows-mode formula filter를 시도했으나 Notion MCP가 workspace Query Data Source allowance 소진을 반환했다. Notion 안내 기준 약 46분 후 초기화 예정이었다. 자동 재시도하지 않았다. 저장된 view 「공연 일정 전체」는 필터가 없는 전체 보기이며 view-mode 조회 결과는 빈 배열로 반환되어 Formula 값 판정에 사용할 수 없었다.
+- Formula 코드/실제 계산값을 현재 연결 도구로 읽지 못했으므로, Formula를 임의 수정하거나 공개 필터를 우회하지 않았다. 사용자 Windows PC의 `.env` 및 Notion API token에도 접근할 수 없으므로 로컬 API 응답 재현이나 sync 재실행은 하지 않았다.
+
+### 검증된 현황 및 다음 조치
+- Notion 원본: ME:I WAY 8행 존재, 8행 모두 아티스트·이벤트·장소 Relation 확인.
+- 공개 파일: ME:I WAY 0/8행.
+- 공개 생성 로직: `노출대상 === true` 조건을 통과한 행만 내보냄.
+- 다음 단계는 Query Data Source allowance 초기화 후 rows mode에서 `노출대상` Formula 결과를 직접 조회하는 것이다. 8행이 false이면 Formula 식을 확인해 어떤 조건이 실패하는지 조사하고, 실제 공개 기준과 일치하는 최소 수정만 한다. 8행이 true이면 Notion API 응답 또는 동기화 스크립트의 Formula 타입 처리 문제를 별도로 재현한다.
+- Formula 조건 확인 전까지 Notion 원본 데이터, Formula, sync 코드, 공개 데이터 파일은 변경하지 않는다.
