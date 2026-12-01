@@ -867,3 +867,10 @@
 - 공개 생성 로직: `노출대상 === true` 조건을 통과한 행만 내보냄.
 - 다음 단계는 Query Data Source allowance 초기화 후 rows mode에서 `노출대상` Formula 결과를 직접 조회하는 것이다. 8행이 false이면 Formula 식을 확인해 어떤 조건이 실패하는지 조사하고, 실제 공개 기준과 일치하는 최소 수정만 한다. 8행이 true이면 Notion API 응답 또는 동기화 스크립트의 Formula 타입 처리 문제를 별도로 재현한다.
 - Formula 조건 확인 전까지 Notion 원본 데이터, Formula, sync 코드, 공개 데이터 파일은 변경하지 않는다.
+
+
+### 2026-12-02 동기화 진단 로그 보강
+- 공개 노출 조건이나 Notion 원본은 변경하지 않고 `sync_notion.py`에 ME:I WAY 전용 진단 로그를 추가했다.
+- 다음 Windows 로컬 동기화 시 ME:I WAY 행이 `노출대상` 조건에서 제외되면 각 행의 Formula 반환값, Python 자료형, 공연일, 이벤트/장소 Relation 개수, 공연 상태, 확정도, 이벤트 연결상태가 로컬 sync 로그에 출력된다.
+- 목적은 Formula가 실제 false인지, Notion API 응답의 타입이 boolean true와 다른지 구분하는 것이다. 공개 필터 동작은 기존과 동일하며, 해당 진단은 출력만 추가한다.
+- 코드 커밋: `824c2190b757db22e9484422ac30c806ac4518bb`. 로컬 PC의 `.env`와 Notion API token에 접근할 수 없어 이 진단을 실제 실행하지는 않았다. 사용자는 다음 로컬 sync 전에 `git pull origin main`이 필요하다.
