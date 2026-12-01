@@ -681,3 +681,16 @@
 - 본 원칙은 2026-12-01 이후 K-CULT 프로젝트의 조사·설계·개발·데이터 정리·검증·배포 작업에 즉시 적용한다.
 - 이번 기록은 `docs/WORK-LOG.md`에 상시 기록 원칙을 추가한 것이며, 애플리케이션 코드와 생성 데이터 파일은 변경하지 않는다.
 
+## 2026-12-01 공연장 좌표 검증 2차 진행
+
+- 사용자 요청에 따라 지도 연계 미완료 장소 작업을 이어서 진행했다. 작업 시작 전 README, 중앙·지도 작업 일지, `index.html`, `sync_notion.py`, `venue_data.js`, Notion 장소 마스터 스키마를 확인했다.
+- Notion 장소 마스터에서 기존 주소 확인 93곳을 조사 대상으로 확인했다. 공식 시설 사이트의 Google Maps 임베드 또는 공식 지도 링크를 대조해 13곳의 좌표를 확인했다.
+- 좌표 확인 후 Notion 장소 마스터 13개 페이지에 위도·경도, 좌표 확인 출처 URL, 좌표 기준 「기타」, 위치 검증 상태 「검증 완료」, 지도 표시 켬, 최종 확인일 2026-12-01을 반영했다.
+- 추가 반영 장소: CIRCUS NAGOYA, EDOCCO STUDIO, GORILLA HALL OSAKA, HADO ARENAお台場店, IG Arena, Kanadevia Hall, SHIBUYA PLEASURE PLEASURE, Shibuya LOVEZ, SPACE UENO, Spotify O-EAST, TOYOTA ARENA TOKYO, あなぶきアリーナ香川, 豊洲PIT.
+- 좌표는 공식 지도에 표시된 시설 위치이며, 건물 중심·대표 출입구로 확인되지 않은 경우 이를 단정하지 않도록 「기타」로 구분했다. 장소 Relation, 주소, 원문 공연장 표기는 변경하지 않았다.
+- Notion SQL 재집계 결과: 활성 장소 마스터 149곳, 검증 완료·지도 표시 51곳, 주소 확인 80곳, 미수집 18곳. Notion 기준 남은 지도 위치 검증은 98곳이며 진행률은 34.2%다.
+- GitHub main의 생성 파일 `venue_data.js`는 아직 38곳을 표시한다. 생성 파일은 수작업 편집하지 않는 원칙에 따라 변경하지 않았다. Windows 로컬 `.env`와 작업 디렉터리에 접근할 수 없어 `sync.bat` 실행은 미수행이며, GitHub 공개 데이터 및 Pages 반영은 대기 상태다.
+- 지도 전용 상세 기록: `WORK_LOG_JAPAN_MAP_2026-11-27.md`에 13개 좌표, 공식 출처, Notion 재집계, 공개 반영 대기 상태를 추가했다.
+- 이번 단계에서 Notion 원본은 좌표·검증 메타데이터만 갱신했다. `index.html`, `sync_notion.py`, `venue_data.js` 및 기타 애플리케이션 코드는 변경하지 않았다.
+- 다음 단계: 공식 지도 좌표를 추가로 확인할 수 있는 주소 확인 80곳 조사, 미수집 18곳의 공식 주소 조사, 이후 Windows 로컬 동기화 및 공개 페이지 검증.
+
