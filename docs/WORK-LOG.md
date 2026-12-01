@@ -824,3 +824,24 @@
 - Notion 재조회 결과: ME:I WAY 일정 8건, 최초일 2026-08-01, 최종일 2026-09-23. 신규 일정 4건의 아티스트·이벤트·장소 Relation 및 장소 마스터 양방향 일정 Relation을 확인했다. 센다이·有明アリーナ 각 2건 Relation 확인.
 - GitHub 생성 파일과 Pages는 아직 갱신하지 않았다. Windows 로컬 sync.bat 실행 후 schedule_data.js, venue_data.js 재생성 및 공개 페이지 반영 검증이 필요하다. 有明アリーナ는 좌표 검증 후 지도 표시를 별도로 활성화한다.
 - Notion 운영 메모 「일본 한류 공연 데이터 운영 메모」에도 이번 누락 원인, 신규 등록, 검증 결과 및 후속 동기화 절차를 추가했다.
+
+
+## 2026-12-02 ME:I WAY 공개 데이터 반영 누락 조사
+
+### 동기화 및 배포 상태
+- Windows 로컬 `logs/sync.log`의 2026-12-02 00:43:23 기록에서 319 events, 574 public schedules, 151 venue master records 동기화가 main 브랜치에서 성공한 사실을 확인했다.
+- 로컬 Git 상태는 `2d26d16`와 `origin/main`이 일치하며, 사용자 확인 기준 `venue_data.js`의 `mapVisible=true`는 96곳이다.
+- GitHub commit `2d26d16604c00a4061cbd2b3d27fc7d07d92c367`에서 data.js, schedule_data.js, venue_data.js가 갱신되었다.
+- GitHub Actions Validate run 46682550690 및 Pages deployment run 46682545433은 모두 success로 완료되었다.
+
+### 공개 데이터 검증에서 발견한 문제
+- 원격 `venue_data.js`에서 有明アリーナ는 주소 등록·좌표 미확보·지도 표시 false, ゼビオアリーナ仙台는 좌표 38.2303537/140.8873018·위치 검증 완료·지도 표시 true로 확인했다.
+- 원격 `schedule_data.js`는 generatedAt=2026-12-02, total=574이나 ME:I WAY 8회차 일정이 포함되어 있지 않다.
+- Notion 공개 일정 DB SQL 재조회에서는 ME:I WAY 8개 행 모두 존재하고, 날짜·장소·아티스트 Relation·이벤트 Relation은 확인되었다. 다만 기존 4개 행 일부는 개최 장소 Relation 또는 이벤트 연결상태/카테고리 필드가 비어 있어 별도 정합성 확인이 필요하다.
+- `sync_notion.py` 134~135행은 `노출대상` formula 값이 정확히 boolean true인 일정만 공개 산출물에 포함한다. Notion fetch 결과는 해당 Formula를 계산값이 아닌 formulaResult URI로 반환하므로 현재 도구 조회만으로 8개 행의 실제 formula boolean 값을 확정하지 못했다.
+- 따라서 현재 확정된 사실은 Notion DB에 8행이 있으나 공개 schedule_data.js에서는 누락된다는 점이다. 노출대상 Formula의 계산 결과 및 조건을 확인하기 전에는 원인을 단정하거나 Formula/데이터를 임의 변경하지 않는다.
+
+### 후속 조치
+- Notion 「노출대상」 Formula의 실제 계산값과 Formula 식을 확인한다.
+- 8회차 모두 공개 대상이어야 한다는 운영 기준을 재확인한 뒤, Formula 조건 또는 개별 일정 속성을 수정할지 결정한다.
+- 수정 후 Windows에서 sync.bat 재실행, schedule_data.js에 8회차 포함 여부, 장소별 scheduleUrls, GitHub Actions 및 Pages 배포를 재검증한다.
