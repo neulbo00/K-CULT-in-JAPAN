@@ -88,6 +88,10 @@ def validate_staged_paths(staged_paths, allowed_paths):
         raise RuntimeError("Safety stop: unexpected staged paths: "+", ".join(unexpected))
     return sorted(set(staged_paths))
 
+def should_publish(content_changed, generated_worktree_changed):
+    """Publish changed Notion content or generated files pending from an earlier run."""
+    return bool(content_changed or generated_worktree_changed)
+
 def read_payload(path,prefix):
     target=ROOT/path
     if not target.exists(): return None
@@ -261,7 +265,25 @@ def main():
     event_changed=not event_old or event_old.get("events")!=events
     schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules
     venue_changed=not venue_old or venue_old.get("venues")!=venues
-    if not event_changed and not schedule_changed and not venue_changed:
+    content_changed=event_changed or schedule_changed or venue_changed
+
+    # Never absorb unrelated staged work into the automated data commit.
+    staged=subprocess.run(["git","diff","--cached","--quiet"],cwd=ROOT)
+    if staged.returncode==1:
+        raise RuntimeError("Safety stop: staged changes already exist. Commit or unstage them before running sync.")
+    if staged.returncode!=0:
+        raise RuntimeError("Could not inspect the Git staging area.")
+
+    paths=["data.js","schedule_data.js","venue_data.js"]
+    worktree=subprocess.run(["git","diff","--quiet","HEAD","--",*paths],cwd=ROOT)
+    if worktree.returncode==0:
+        generated_worktree_changed=False
+    elif worktree.returncode==1:
+        generated_worktree_changed=True
+    else:
+        raise RuntimeError("Could not inspect generated-file changes against HEAD.")
+
+    if not should_publish(content_changed,generated_worktree_changed):
         print("No event, schedule or venue content changes; GitHub update skipped."); return
 
     current_branch=git("branch","--show-current").strip()
@@ -270,17 +292,10 @@ def main():
         raise RuntimeError("Safety stop: current branch must be main. Set SYNC_ALLOW_NON_MAIN=1 only for an intentional feature-branch test.")
     if not current_branch:
         raise RuntimeError("Safety stop: could not determine the current Git branch.")
-    # Never absorb unrelated staged work into the automated data commit.
-    staged=subprocess.run(["git","diff","--cached","--quiet"],cwd=ROOT)
-    if staged.returncode==1:
-        raise RuntimeError("Safety stop: staged changes already exist. Commit or unstage them before running sync.")
-    if staged.returncode!=0:
-        raise RuntimeError("Could not inspect the Git staging area.")
     # Keep all generated data files on the same successful sync date.
     (ROOT/"data.js").write_text(event_output,encoding="utf-8",newline="\n")
     (ROOT/"schedule_data.js").write_text(schedule_output,encoding="utf-8",newline="\n")
     (ROOT/"venue_data.js").write_text(venue_output,encoding="utf-8",newline="\n")
-    paths=["data.js","schedule_data.js","venue_data.js"]
     git("add","--",*paths)
     staged_paths=git("diff","--cached","--name-only").splitlines()
     staged_paths=validate_staged_paths(staged_paths,paths)
