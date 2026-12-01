@@ -244,3 +244,55 @@
 - main 기준 커밋의 GitHub Actions 프로젝트 검증 run #47 및 Pages build/deployment run #32가 모두 success.
 - 브라우저에서 실제 마커 렌더링과 모바일 지도 조작은 이번 확인 범위에 포함되지 않았다.
 - Notion 원본과 생성 데이터 파일은 수정하지 않았으며, 이번 단계는 읽기 전용 검증 및 작업 기록 보완이다.
+
+## 2026-12-01 좌표 검증 2차 진행: 공식 지도 위치 13곳 추가
+
+### 조사·검증 기준
+- Notion 「일본 한류 개최 장소」에서 위치 검증 상태가 「주소 확인」인 93곳을 후속 조사 대상으로 삼았다.
+- 각 장소의 공식 시설 Access 페이지 또는 공식 시설 안내 페이지에 포함된 Google Maps 임베드·공식 지도 링크를 확인했다.
+- 지도 URL의 좌표 및 시설 식별 정보를 대조했다. 공식 지도에서 확인되는 시설 위치를 사용했으며, 별도 확인 없이 건물 중심·대표 출입구라고 단정하지 않았다.
+- 따라서 이번 13곳의 「좌표 기준」은 모두 「기타」로 기록했다. 주소 출처 URL과 좌표 확인 출처 URL은 구분해 관리한다.
+- Notion 원본의 장소명, 주소, 일정 Relation 및 원문 공연장 표기는 변경하지 않았다.
+
+### 추가 검증 완료 13곳
+
+| 장소 | 위도 | 경도 | 좌표 확인 출처 |
+|---|---:|---:|---|
+| CIRCUS NAGOYA | 35.168815 | 136.912984 | https://www.kstage-entertainment.com/access/ |
+| EDOCCO STUDIO | 35.701933614442154 | 139.76773929190696 | https://edocco-studio.com/access/ |
+| GORILLA HALL OSAKA | 34.6117426 | 135.4694702 | https://gorillahall.jp/hall-info |
+| HADO ARENAお台場店 | 35.6280878726045 | 139.7719989760227 | https://hado-official.com/hado-arena/store/odaiba/ |
+| IG Arena | 35.189587371666846 | 136.90265226458635 | https://www.ig-arena.jp/access/ |
+| Kanadevia Hall | 35.70488031776726 | 139.76679172039871 | https://www.tokyo-dome.co.jp/tdc-hall/access/ |
+| SHIBUYA PLEASURE PLEASURE | 35.65949583116671 | 139.69581267636735 | https://pleasure-pleasure.jp/access/ |
+| Shibuya LOVEZ | 35.663063199999996 | 139.6962122 | https://shibuyalovez.jp/access/ |
+| SPACE UENO | 35.70916117844925 | 139.76925285964884 | https://ueno.musicspace.love/access/ |
+| Spotify O-EAST | 35.65872148010249 | 139.6934170515136 | https://shibuya-o.com/east/access/ |
+| TOYOTA ARENA TOKYO | 35.6262965 | 139.7830948 | https://www.toyota-arena-tokyo.jp/access/ |
+| あなぶきアリーナ香川 | 34.3541719 | 134.0466303 | https://kagawa-arena.com/access/ |
+| 豊洲PIT | 35.6511559 | 139.7843343 | https://toyosu.pia-pit.jp/access/ |
+
+### Notion 반영 및 재검증
+- 위 13개 장소에 위도·경도와 좌표 확인 출처 URL을 입력했다.
+- 위치 검증 상태를 「검증 완료」로, 지도 표시를 켬으로 갱신했다. 최종 확인일은 2026-12-01.
+- Notion 활성 장소 마스터 SQL 재집계 결과:
+  - 검증 완료: 51곳 (지도 표시 켬 51, 좌표 보유 51)
+  - 주소 확인: 80곳
+  - 미수집: 18곳
+  - 전체: 149곳
+- 따라서 Notion 기준 지도 위치 검증 진행률은 51/149 = 34.2%, 남은 작업은 98곳(주소 확인 80 + 미수집 18)이다.
+- 기존 검증 완료 38곳에서 13곳이 증가한 수치이며, 기존 38곳의 좌표를 변경하지 않았다.
+
+### GitHub 공개 데이터 반영 상태 및 제한
+- 이 작업 시점의 GitHub main `venue_data.js`는 기준일 2026-12-01, 장소 149곳 중 검증 완료·지도 표시 38곳으로 남아 있다. Notion에서 갱신한 13곳은 아직 생성 파일에 반영되지 않았다.
+- `venue_data.js`는 자동 생성 파일이므로 수작업으로 편집하지 않는다. Windows 로컬 PC의 기존 `sync.bat` 및 `sync_notion.py` 실행으로 Notion 변경사항을 재생성해야 한다.
+- 이 세션에는 Windows 로컬 `.env` 토큰과 작업 디렉터리에 접근할 수 없어 로컬 동기화를 실행하지 않았다.
+- 따라서 이번 단계는 Notion 좌표 검증 및 마스터 갱신 완료, GitHub 공개 데이터·Pages 반영은 대기 상태다. 공개 페이지의 지도 점 수가 51곳으로 바뀌었다고 판정하지 않는다.
+
+### 다음 작업
+1. 주소 확인 80곳 중 공식 지도 링크에서 시설 식별 좌표를 직접 확인할 수 있는 장소를 우선 조사한다.
+2. 공식 지도에서 시설 위치가 분명하지 않거나 주소 수준만 확인되는 경우 좌표를 추정하지 않고 보류한다.
+3. 미수집 18곳은 장소 특정 및 공식 주소 확인부터 진행한다.
+4. Windows 로컬 PC에서 `git pull origin main` 후 `sync.bat`를 실행해 `venue_data.js`를 재생성하고 커밋·푸시 결과를 확인한다.
+5. GitHub Actions 및 Pages 배포 성공, 실제 지도 마커 렌더링을 각각 별도 확인한다.
+
