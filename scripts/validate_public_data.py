@@ -18,7 +18,9 @@ def read_payload(filename, variable):
 
 
 def page_key(url):
-    return urlsplit(url or "").path.rstrip("/").rsplit("/", 1)[-1].replace("-", "").lower()
+    segment = urlsplit(url or "").path.rstrip("/").rsplit("/", 1)[-1]
+    candidate = segment[-32:]
+    return candidate.lower() if len(candidate) == 32 and all(c in "0123456789abcdefABCDEF" for c in candidate) else segment.replace("-", "").lower()
 
 
 def unique_ids(rows, label):
