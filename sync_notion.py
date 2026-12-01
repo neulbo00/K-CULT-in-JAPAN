@@ -81,6 +81,13 @@ def git(*args):
     if p.returncode: raise RuntimeError("git "+" ".join(args)+" failed: "+p.stderr.strip())
     return p.stdout.strip()
 
+def validate_staged_paths(staged_paths, allowed_paths):
+    """Allow any changed subset of generated files, but never unrelated paths."""
+    unexpected=sorted(set(staged_paths)-set(allowed_paths))
+    if unexpected:
+        raise RuntimeError("Safety stop: unexpected staged paths: "+", ".join(unexpected))
+    return sorted(set(staged_paths))
+
 def read_payload(path,prefix):
     target=ROOT/path
     if not target.exists(): return None
@@ -276,8 +283,10 @@ def main():
     paths=["data.js","schedule_data.js","venue_data.js"]
     git("add","--",*paths)
     staged_paths=git("diff","--cached","--name-only").splitlines()
-    if sorted(staged_paths)!=sorted(paths):
-        raise RuntimeError("Safety stop: unexpected staged paths: "+", ".join(staged_paths))
+    staged_paths=validate_staged_paths(staged_paths,paths)
+    if not staged_paths:
+        print("No generated file changes to commit; GitHub update skipped.")
+        return
     git("commit","-m","data: sync Notion events, schedules and venues "+generated)
     git("push","origin",current_branch)
     print("Synced",len(events),"events,",len(schedules),"public schedules and",len(venues),"venue master records on branch",current_branch+".")
