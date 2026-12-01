@@ -56,7 +56,9 @@ def notion_url(page_id):
     return "https://www.notion.so/"+page_id.replace("-","") if page_id else ""
 
 def notion_page_key(url):
-    return str(url or "").split("?",1)[0].rstrip("/").rsplit("/",1)[-1].replace("-","").lower()
+    segment=str(url or "").split("?",1)[0].rstrip("/").rsplit("/",1)[-1]
+    candidate=segment[-32:]
+    return candidate.lower() if len(candidate)==32 and all(c in "0123456789abcdefABCDEF" for c in candidate) else segment.replace("-","").lower()
 
 def require_properties(properties, names, label):
     missing=[name for name in names if name not in properties]
@@ -157,6 +159,15 @@ def main():
     schedule_payload={"generatedAt":generated,"source":"Notion 일본 한류 공연 일정 / 노출대상=true","total":len(schedules),"schedules":schedules}
     schedule_output="window.KSCHEDULES="+json.dumps(schedule_payload,ensure_ascii=False,separators=(",",":"))+";\n"
 
+    # Build the reverse venue schedule list from the public schedule export only.
+    # The Notion reverse Relation can lag or include non-public rows, so it is not
+    # a safe source for public venue_data.js links.
+    public_schedule_urls_by_venue={}
+    for schedule in schedules:
+        venue_key=notion_page_key(schedule.get("venueUrl"))
+        if venue_key:
+            public_schedule_urls_by_venue.setdefault(venue_key,[]).append(schedule["pageUrl"])
+
     venues=[]
     for page in fetch(token,VENUE_DB):
         if page.get("archived") or page.get("in_trash"): continue
@@ -192,7 +203,7 @@ def main():
             "mapVisible":map_visible,
             "aliases":str(venue_prop("검색명·별칭") or "").strip(),
             "rawLabel":str(venue_prop("원문 표기 예시") or "").strip(),
-            "scheduleUrls":[notion_url(x) for x in linked_schedules if x],
+            "scheduleUrls":public_schedule_urls_by_venue.get(notion_page_key(notion_url(page.get("id",""))),[]),
             "pageUrl":notion_url(page.get("id",""))
         }
         if not item["name"]:
