@@ -29,4 +29,8 @@ if (!html.includes("고유 이벤트 수") || !html.includes('verification==="�
     !html.includes("v.mapVisible===true")) {
   throw new Error("Venue map eligibility or unique-event marker sizing is missing");
 }
+if (!html.includes("var inRange=regionRows.filter(function(v){return venueSchedules(v).length>0;});") ||
+    !html.includes("선택 기간에 공개 일정이 있는 장소가 없습니다.")) {
+  throw new Error("Venue map must hide zero-schedule locations for the selected period and explain an empty result");
+}
 console.log("Frontend validation passed: inline JavaScript syntax and DOM references.");

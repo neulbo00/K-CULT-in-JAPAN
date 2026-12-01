@@ -558,7 +558,8 @@ body{
   $("venue-region-select").disabled=mode!=="regional";
   var mapped=venueRows.filter(function(v){return v.mapVisible===true&&v.verification==="검증 완료"&&Number.isFinite(v.lat)&&Number.isFinite(v.lng);});
   $("venue-coverage").textContent="좌표 검증 "+fmt(mapped.length)+" / 장소 후보 "+fmt(venueRows.length);
-  var inRange=mapped.filter(function(v){return mode!=="regional"||v.region===region;});
+  var regionRows=mapped.filter(function(v){return mode!=="regional"||v.region===region;});
+  var inRange=regionRows.filter(function(v){return venueSchedules(v).length>0;});
   var scheduleCount=inRange.reduce(function(n,v){return n+venueSchedules(v).length;},0);
   $("venue-map-total").textContent="장소 "+fmt(inRange.length)+" · 일정 "+fmt(scheduleCount);
   if(!venueGeo||!window.L)return;
@@ -584,10 +585,18 @@ body{
    marker.addTo(venueMap);venueMarkers.push(marker);
   });
   if(!inRange.length){
-   $("venue-map-caption").textContent=venueRows.length?"장소 후보 "+fmt(venueRows.length)+"개 · 주소·좌표 검증 완료 후 지도에 표시됩니다. 현재 공개 지도 점 0개.":"장소 데이터 파일이 아직 없습니다. Windows 로컬 동기화 후 다시 확인해 주세요.";
+   if(!venueRows.length){
+    $("venue-map-caption").textContent="장소 데이터 파일이 없습니다. Windows 로컬 Notion 동기화 후 다시 확인해 주세요.";
+   }else if(!mapped.length){
+    $("venue-map-caption").textContent="장소 후보 "+fmt(venueRows.length)+"개 · 검증 완료 및 지도 공개 조건을 충족한 좌표가 아직 없습니다.";
+   }else if(!regionRows.length){
+    $("venue-map-caption").textContent="검증 완료 장소 "+fmt(mapped.length)+"곳 · 선택한 권역에는 공개 지도 장소가 없습니다.";
+   }else{
+    $("venue-map-caption").textContent="검증 완료 장소 "+fmt(regionRows.length)+"곳 · 선택 기간에 공개 일정이 있는 장소가 없습니다.";
+   }
    renderVenueSelection(null);
   }else{
-   $("venue-map-caption").textContent=mode==="national"?"전국 개요 · 도식 지도 · 실제 시설 좌표를 동일 변환해 표시":"지역 상세 · 실제 위도·경도 기반 · "+region;
+   $("venue-map-caption").textContent=(mode==="national"?"전국 개요 · 도식 지도 · 실제 시설 좌표를 동일 변환해 표시":"지역 상세 · 실제 위도·경도 기반 · "+region)+" · 선택 기간 일정 장소 "+fmt(inRange.length)+"곳";
    renderVenueSelection(selectedVenue&&inRange.some(function(v){return v.pageUrl===selectedVenue.pageUrl;})?selectedVenue:null);
   }
  }
