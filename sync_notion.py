@@ -132,7 +132,27 @@ def main():
         require_properties(p,["노출대상","공연일","일정명","이벤트","개최 장소"],"Schedule")
         def prop(name): return value(p.get(name,{}))
         # Match the public Notion view: expose only rows whose formula checkbox is true.
-        if prop("노출대상") is not True: continue
+        exposure=prop("노출대상")
+        if exposure is not True:
+            # Diagnostic only: preserve the public filter while making excluded ME:I WAY
+            # rows inspectable in the local sync log. This helps distinguish a false
+            # Notion formula result from a formula/API type-handling problem.
+            schedule_title=str(prop("일정명") or "").strip()
+            if "ME:I WAY" in schedule_title:
+                schedule_date=prop("공연일")
+                schedule_date=schedule_date if isinstance(schedule_date,dict) else {}
+                event_relations=prop("이벤트")
+                venue_relations=prop("개최 장소")
+                print(
+                    "DIAGNOSTIC: excluded ME:I WAY schedule | "
+                    f"title={schedule_title!r} | date={schedule_date.get('start','')!r} | "
+                    f"노출대상={exposure!r} (type={type(exposure).__name__}) | "
+                    f"event_relations={len(event_relations) if isinstance(event_relations,list) else 'invalid'} | "
+                    f"venue_relations={len(venue_relations) if isinstance(venue_relations,list) else 'invalid'} | "
+                    f"status={prop('공연 상태')!r} | certainty={prop('일정 확정도')!r} | "
+                    f"connection={prop('이벤트 연결상태')!r}"
+                )
+            continue
         d=prop("공연일"); d=d if isinstance(d,dict) else {}
         relations=prop("이벤트"); relations=relations if isinstance(relations,list) else []
         venue_relations=prop("개최 장소"); venue_relations=venue_relations if isinstance(venue_relations,list) else []
