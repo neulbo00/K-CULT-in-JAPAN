@@ -39,7 +39,7 @@
 - 이벤트 상태는 오늘 날짜와 공연 시작일·종료일을 기준으로 예정·진행 중·종료로 구분합니다. 종료일이 비어 있으면 시작일을 종료일로 간주합니다.
 - Snapshot·Trends·Analytics는 이벤트 마스터의 이벤트 단위를 사용합니다. 공연 시작일 기준 통계이므로 각 이벤트의 대표 기간은 실제 개별 공연 회차를 뜻하지 않습니다.
 - 05 / Schedule은 「공연 일정」과 「이벤트 기록」 두 모드를 제공합니다. 공연 일정 모드는 「일본 한류 공연 일정」 DB의 노출대상=true 개별 일정만 공연일 범위로 표시하고, 이벤트 기록 모드는 이벤트 마스터의 시작일 기준으로 과거 이벤트를 보존합니다.
-- 04 / Japan Map은 공개 대상 개별 일정 레코드를 사용하며, 연도·기간 필터는 각 레코드의 공연일 범위에 적용합니다.
+- 04 / Japan Venue Map은 실제 장소 마스터와 연결된 공개 일정으로 물리적 개최 장소를 표시합니다. 연도·기간 필터는 장소별 고유 이벤트 수와 일정 목록에 적용합니다.
 - 이벤트 마스터와 개별 공연 일정은 Notion Relation으로 연결합니다. 공개 데이터에서는 이벤트 마스터의 Notion 페이지 URL을 연결 키로 사용하며, 연결 정보가 없는 경우에도 개별 일정 레코드 자체는 표시하되 마스터의 부가 정보는 추정하지 않습니다.
 - 지역별 데이터는 원본에 확인 가능한 지역 필드가 별도 연결되기 전까지 수치화하지 않습니다.
 
@@ -53,7 +53,7 @@
 ## Windows 자동 동기화 (매일 06:00)
 
 자동화 파일:
-- `sync_notion.py`: Notion 이벤트 마스터와 공연 일정 DB를 각각 페이지네이션 조회하고, `data.js`와 `schedule_data.js`를 함께 갱신
+- `sync_notion.py`: Notion 이벤트 마스터·공연 일정·장소 마스터 DB를 페이지네이션 조회하고, `data.js`·`schedule_data.js`·`venue_data.js`를 함께 갱신
 - `sync.bat`: 수동/예약 실행 및 logs/sync.log 기록
 - `install_task.ps1`: 현재 Windows 사용자로 매일 오전 06:00 작업 스케줄러 등록
 - `.gitignore`: .env와 로그 파일을 Git에서 제외
@@ -61,7 +61,7 @@
 최초 설정:
 1. 이 저장소를 Windows PC의 기존 프로젝트 폴더에 최신 상태로 가져옵니다.
 2. 기존 로컬 `.env`에 이미 쓰고 있는 Notion 토큰 변수명을 유지합니다. 스크립트는 `NOTION_API_KEY`, `NOTION_TOKEN`, `NOTION_API_TOKEN`을 인식합니다.
-3. Git for Windows와 Git Credential Manager가 설정되어 있어야 합니다. 스크립트는 토큰을 저장하지 않고 기존 Git 인증을 사용해 `git push origin main`을 수행합니다.
+3. Git for Windows와 Git Credential Manager가 설정되어 있어야 합니다. 스크립트는 토큰을 저장하지 않고 기존 Git 인증을 사용해 현재 체크아웃된 브랜치로 푸시합니다. 기본은 main이며, 기능 브랜치 테스트는 아래의 명시적 환경 변수로만 허용합니다.
 4. Python 3가 설치되어 있어야 합니다. 외부 Python 패키지는 필요하지 않습니다.
 5. PowerShell에서 프로젝트 폴더로 이동한 뒤 다음을 실행합니다:
    `powershell -NoProfile -ExecutionPolicy Bypass -File .\install_task.ps1`
@@ -70,13 +70,27 @@
 안전장치:
 - 활성 이벤트가 기본 최소 기준 250건보다 적으면 공개 데이터를 덮어쓰지 않습니다. 기준은 로컬 .env의 `SYNC_MIN_RECORDS`로 조정할 수 있습니다.
 - 공개 공연 일정이 기본 최소 기준 100건보다 적으면 일정 데이터를 덮어쓰지 않습니다. 기준은 로컬 .env의 `SYNC_MIN_SCHEDULES`로 조정할 수 있습니다.
-- 이벤트·일정 레코드 내용이 바뀌지 않으면 Git 커밋과 푸시를 생략합니다. 단순히 동기화 날짜가 바뀐 것만으로는 배포하지 않습니다.
+- 장소 마스터가 기본 최소 기준 100건보다 적으면 장소 데이터를 덮어쓰지 않습니다. 기준은 로컬 .env의 `SYNC_MIN_VENUES`로 조정할 수 있습니다.
+- 지도 표시를 켠 장소는 정규화 완료, 공식 주소, 좌표 출처 URL, 유효한 위도·경도가 모두 있어야 동기화됩니다.
+- 이벤트·일정·장소 레코드 내용이 바뀌지 않으면 Git 커밋과 푸시를 생략합니다. 단순히 동기화 날짜가 바뀐 것만으로는 배포하지 않습니다.
 - 필수 Notion 속성, 날짜 범위, Notion 페이지 ID 중복, 이벤트 Relation 연결 대상을 검사하며, 공개 일정의 제목·공연일 누락이나 Relation 불일치가 있으면 갱신을 중단합니다.
 - 기존 Git 스테이징 영역에 다른 변경이 있으면 자동 커밋을 중단해 무관한 파일이 동기화 커밋에 섞이지 않도록 합니다.
-- 현재 브랜치가 main이 아니면 자동 푸시를 중단합니다.
+- 현재 브랜치가 main이 아니면 기본적으로 자동 푸시를 중단합니다. 기능 브랜치 테스트가 꼭 필요할 때만 SYNC_ALLOW_NON_MAIN=1을 명시합니다. 이 경우 현재 브랜치로만 푸시되며 GitHub Pages는 갱신되지 않습니다.
 - Notion 토큰은 로컬 .env에서만 읽으며 브라우저와 GitHub에 전송하지 않습니다.
 - PC가 꺼져 있거나 절전 상태라면 예약 시각에 실행되지 않을 수 있습니다. 작업 스케줄러의 놓친 작업 시작 옵션이 활성화되어 있습니다.
 - GitHub Pages는 main 변경 후 자동 배포됩니다.
+
+Draft PR의 실제 Notion 동기화 테스트(공개 사이트 미변경):
+1. PowerShell에서 프로젝트 폴더로 이동하고 git status가 깨끗한지 확인합니다.
+2. git fetch origin
+3. git switch feature/venue-master-map-2026-12-01
+4. git pull origin feature/venue-master-map-2026-12-01
+5. $env:SYNC_ALLOW_NON_MAIN="1"
+6. .\sync.bat
+7. 성공 후 Remove-Item Env:SYNC_ALLOW_NON_MAIN으로 환경 변수를 해제합니다.
+8. 스크립트가 feature 브랜치에만 커밋·푸시했는지 확인합니다. 이 작업은 GitHub Pages를 배포하지 않습니다.
+9. PR 검증이 통과하고 venue_data.js의 장소 수·Relation 정합성이 확인된 후에만 main 병합을 검토합니다.
+
 
 ## 일본 한류 개최 장소 지도 (04 / Japan Venue Map)
 
