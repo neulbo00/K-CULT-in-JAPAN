@@ -421,3 +421,21 @@
 - 남은 작업 59곳(주소 확인 41 + 미수집 18).
 - GitHub main의 `venue_data.js`는 아직 38곳의 이전 스냅샷이며 Windows 로컬 동기화 전이다.
 
+## 2026-12-01 좌표 검증 추가 배치: 5곳
+
+- 공식 시설·지자체 Access 페이지의 Google Maps 링크 및 Google Maps 장소 정보를 추가 확인했다.
+- サンシティホール 大ホール: 위도 35.8739874 / 경도 139.7922745. 좌표 출처: https://www.city.koshigaya.saitama.jp/toiawase/shisetsu/siminkaikan/komisen.html
+- 倉敷市民会館 大ホール: 위도 34.59549 / 경도 133.77642. 좌표 출처: https://www.city.kurashiki.okayama.jp/cityinfo/facility/1013024/1013847.html
+- 大宮ソニックシティ 大ホール: 위도 35.905875 / 경도 139.619375. Google Maps 장소 결과의 단축 Plus Code 「WJ49+9Q Saitama, Japan」를 인근 Saitama 기준으로 복원해 좌표화했다. 좌표 출처: https://www.google.com/maps/search/%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF%E3%82%B7%E3%83%86%E3%82%A3%204F%E5%9B%BD%E9%9A%9B%E4%BC%9A%E8%AD%B0%E5%AE%A4
+- 玉川せせらぎホール（玉川区民会館）: 위도 35.60862665412233 / 경도 139.64840522027677. 좌표 출처: https://www.city.setagaya.lg.jp/02212/8536.html
+- ロームシアター京都: 위도 35.0143818 / 경도 135.7806701. 좌표 출처: https://rohmtheatrekyoto.jp/access/
+- 5곳 모두 Notion에 좌표와 출처 URL을 입력하고 좌표 기준 「기타」, 위치 검증 상태 「검증 완료」, 지도 표시 켬, 최종 확인일 2026-12-01로 갱신했다.
+- 단축 Plus Code에서 복원한 大宮ソニックシティ 좌표는 시설 위치 수준이며, 건물 중심·대표 출입구라고 단정하지 않는다.
+
+### Notion 재집계
+- 활성 장소 마스터 149곳.
+- 검증 완료·지도 표시 95곳 / 주소 확인 36곳 / 미수집 18곳.
+- 검증 완료 95곳 모두 위도·경도 보유, 진행률 95/149 = 63.8%.
+- 남은 작업 54곳(주소 확인 36 + 미수집 18).
+- GitHub main의 `venue_data.js`는 아직 기준일 2026-12-01, 지도 표시 38곳의 이전 스냅샷이다. Windows 로컬 동기화 전이므로 공개 데이터 반영은 대기 상태다.
+
