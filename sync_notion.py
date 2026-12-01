@@ -246,8 +246,12 @@ def main():
     if not event_changed and not schedule_changed and not venue_changed:
         print("No event, schedule or venue content changes; GitHub update skipped."); return
 
-    if git("branch","--show-current")!="main":
-        raise RuntimeError("Safety stop: current branch must be main.")
+    current_branch=git("branch","--show-current").strip()
+    allow_non_main=os.getenv("SYNC_ALLOW_NON_MAIN","").strip().lower() in ("1","true","yes")
+    if current_branch!="main" and not allow_non_main:
+        raise RuntimeError("Safety stop: current branch must be main. Set SYNC_ALLOW_NON_MAIN=1 only for an intentional feature-branch test.")
+    if not current_branch:
+        raise RuntimeError("Safety stop: could not determine the current Git branch.")
     # Never absorb unrelated staged work into the automated data commit.
     staged=subprocess.run(["git","diff","--cached","--quiet"],cwd=ROOT)
     if staged.returncode==1:
@@ -264,8 +268,10 @@ def main():
     if sorted(staged_paths)!=sorted(paths):
         raise RuntimeError("Safety stop: unexpected staged paths: "+", ".join(staged_paths))
     git("commit","-m","data: sync Notion events, schedules and venues "+generated)
-    git("push","origin","main")
-    print("Synced",len(events),"events,",len(schedules),"public schedules and",len(venues),"venue master records. GitHub Pages deployment will follow.")
+    git("push","origin",current_branch)
+    print("Synced",len(events),"events,",len(schedules),"public schedules and",len(venues),"venue master records on branch",current_branch+".")
+    if current_branch=="main": print("GitHub Pages deployment will follow.")
+    else: print("Feature-branch sync only. GitHub Pages is unchanged.")
 
 if __name__=="__main__":
     try: main()
