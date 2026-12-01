@@ -15,14 +15,18 @@ for (const [index, match] of scripts.entries()) {
 if (!html.includes('id="period-preset"') || !html.includes('id="period-help"')) {
   throw new Error("Period controls are incomplete");
 }
-if (!html.includes('fetch("japan_prefectures.geojson")')) {
-  throw new Error("Expected GeoJSON map source is missing");
+if (!html.includes('fetch("japan_prefectures.geojson")') ||
+    !html.includes('src="venue_data.js"') ||
+    !html.includes('id="venue-map-canvas"')) {
+  throw new Error("Venue map data or canvas is missing");
 }
-if (!html.includes("function trimTokyoRemoteIslands(geo)") ||
-    !html.includes("var mainlandBounds=[138.8,35.3,140.1,36.1]")) {
-  throw new Error("Tokyo remote-island display filter is missing");
+if (!html.includes("function initVenueMap()") ||
+    !html.includes("function transformNationalPoint") ||
+    !html.includes("function trimTokyoRemoteIslands(geo)")) {
+  throw new Error("Venue map initialization or national schematic transforms are missing");
 }
-if (!html.includes("8개 권역 합계") || !html.includes("도도부현별 수치 아님")) {
-  throw new Error("Map aggregation scope is not explicit");
+if (!html.includes("고유 이벤트 수") || !html.includes('verification==="검증 완료"') ||
+    !html.includes("v.mapVisible===true")) {
+  throw new Error("Venue map eligibility or unique-event marker sizing is missing");
 }
 console.log("Frontend validation passed: inline JavaScript syntax and DOM references.");
