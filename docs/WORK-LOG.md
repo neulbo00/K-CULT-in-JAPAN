@@ -278,3 +278,10 @@
 - 네 시설 모두 좌표는 공식 지도 임베드 중심이며 시설 중심 또는 대표 출입구 기준으로 최종 검증되기 전까지 지도 표시를 끈다.
 - 공식 출처: https://www.tokyo-dome.co.jp/access/index.html / https://www.kyoceradome-osaka.jp/access/ / https://www.yokohama-arena.co.jp/access/ / https://www.zepp.co.jp/hall/divercity/
 - 누적 위치 상태: 미수집 153개 / 주소 확인 1개 / 좌표 후보 8개 / 검증 완료 0개. 지도 표시 활성화 0개.
+
+
+### 기능 브랜치 안전 동기화 및 검증
+- sync_notion.py에 SYNC_ALLOW_NON_MAIN=1 opt-in을 추가했다. 기본은 main 브랜치만 허용하며, 명시적으로 활성화한 경우 현재 체크아웃된 feature 브랜치로만 커밋·푸시한다.
+- feature 브랜치 동기화는 GitHub Pages를 배포하지 않는다. Notion 실제 데이터로 venue_data.js를 생성하고 PR 검증을 실행하기 위한 안전한 사전 테스트 경로다.
+- README에 Windows PowerShell 실행 순서를 기록했다.
+- GitHub Actions run #16 (46541565110) 성공: Python 문법, 공개 데이터, 프런트엔드 검증 모두 통과.
