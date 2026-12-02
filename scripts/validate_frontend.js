@@ -29,7 +29,10 @@ if (!html.includes("고유 이벤트 수") || !html.includes('verification==="�
     !html.includes("v.mapVisible===true") ||
     !html.includes("function venueUnlinkedEventCount(venue)") ||
     !html.includes("이벤트 연결 미확인") ||
-    !html.includes("지도 대상 일정")) {
+    !html.includes("지도 대상 일정") ||
+    !html.includes("function venueSessionColor(count)") ||
+    !html.includes("공연 회차 수") ||
+    !html.includes("11회 이상")) {
   throw new Error("Venue map eligibility, relation transparency or unique-event marker sizing is missing");
 }
 if (!html.includes("var inRange=regionRows.filter(function(v){return venueSchedules(v).length>0;});") ||
