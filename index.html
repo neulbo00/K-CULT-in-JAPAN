@@ -587,7 +587,7 @@ body{
   venueMarkers=[];
   inRange.forEach(function(v){
    var p=mode==="national"?transformNationalPoint(v.lat,v.lng):{lat:v.lat,lng:v.lng};
-   var count=distinctVenueEvents(v),radius=Math.min(17,4+Math.sqrt(count)*2.2);
+   var count=distinctVenueEvents(v),radius=Math.min(11,2.8+Math.sqrt(count)*1.45);
    var marker=L.circleMarker([p.lat,p.lng],{radius:radius,color:"#c3e0f5",weight:1.4,fillColor:"#6e9fc8",fillOpacity:.88});
    marker.bindTooltip(v.name,{direction:"top",opacity:.96});
    marker.on("click",function(){renderVenueSelection(v);});
