@@ -993,7 +993,7 @@ and(
 - Notion 원본, 토큰 파일, 생성 데이터(data.js / schedule_data.js / venue_data.js)는 수정하지 않음. Notion 재동기화도 실행하지 않음.
 
 ### 검증 및 배포 상태
-- 기능 브랜치 변경은 PR CI에서 Python 구문, 공개 데이터 검증, 동기화 안전장치 테스트, 프런트엔드 JavaScript/DOM 검사를 실행할 예정.
-- CI 통과 후 PR 검토 및 main 반영을 진행한다.
-- main 반영 후 GitHub Pages 배포 성공과 실제 브라우저 표시를 각각 확인한다.
+- PR #19의 CI 실행(2026-12-02)은 Python 구문 검사, 공개 데이터 검증, 동기화 안전장치 회귀 테스트, 프런트엔드 JavaScript/DOM 검사를 모두 통과했다. Run: https://github.com/neulbo00/K-CULT-in-JAPAN/actions/runs/46889277850.
+- 기능 브랜치 PR은 CI 성공 상태에서 main 반영 대기.
+- main 반영 후 GitHub Pages 배포 성공을 확인하고, 실제 브라우저 화면은 사용자 브라우저 검수로 보완한다.
 - 현재 지도 실제 렌더링, 전국 도식 좌표의 시각적 오차, 모바일 기기 검수는 브라우저 실기기 확인이 남아 있음.
