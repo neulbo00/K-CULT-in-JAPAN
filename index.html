@@ -502,6 +502,9 @@ body{
   venueSchedules(venue).forEach(function(x){var key=notionPageKey(x.eventUrl);if(key)ids[key]=true;});
   return Object.keys(ids).length;
  }
+ function venueUnlinkedEventCount(venue){
+  return venueSchedules(venue).filter(function(x){return !notionPageKey(x.eventUrl);}).length;
+ }
  function transformNationalPoint(lat,lng,code){
   if(code==="01"||(lat>41&&lng>139)){
    var cx=142.8,cy=43.5;
@@ -540,7 +543,7 @@ body{
   if(!venue){title.textContent="장소를 선택해 주세요";note.textContent=venueRows.length?"검증 완료 좌표가 있는 장소만 지도에 표시합니다. 현재 지도 공개 점은 없습니다.":"venue_data.js가 아직 생성되지 않았습니다. Windows 로컬 동기화 후 좌표 검증이 완료된 장소부터 지도에 나타납니다.";return;}
   var rows=venueSchedules(venue);
   title.textContent=venue.name;
-  note.textContent=[venue.address,venue.region,venue.type].filter(Boolean).join(" · ")+" · 고유 이벤트 "+fmt(distinctVenueEvents(venue))+"건 · 개별 일정 "+fmt(rows.length)+"건";
+  note.textContent=[venue.address,venue.region,venue.type].filter(Boolean).join(" · ")+" · 고유 이벤트 "+fmt(distinctVenueEvents(venue))+"건(Relation 연결 기준) · 개별 일정 "+fmt(rows.length)+"건 · 이벤트 연결 미확인 "+fmt(venueUnlinkedEventCount(venue))+"건";
   if(!rows.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="선택 기간에 연결된 공개 일정이 없습니다.";list.appendChild(empty);return;}
   rows.sort(function(a,b){return a.date.localeCompare(b.date)||String(a.time||"").localeCompare(String(b.time||""));});
   rows.forEach(function(x){
@@ -561,6 +564,12 @@ body{
   var regionRows=mapped.filter(function(v){return mode!=="regional"||v.region===region;});
   var inRange=regionRows.filter(function(v){return venueSchedules(v).length>0;});
   var scheduleCount=inRange.reduce(function(n,v){return n+venueSchedules(v).length;},0);
+  var periodSchedules=scheduleData.filter(scheduleDateInRange);
+  var mappedKeys={};mapped.forEach(function(v){mappedKeys[notionPageKey(v.pageUrl)]=true;});
+  var linkedVenueCount=periodSchedules.filter(function(x){return !!notionPageKey(x.venueUrl);}).length;
+  var mapEligibleScheduleCount=periodSchedules.filter(function(x){return !!mappedKeys[notionPageKey(x.venueUrl)];}).length;
+  var missingVenueCount=periodSchedules.length-linkedVenueCount;
+  $("venue-coverage").textContent="좌표 검증 "+fmt(mapped.length)+" / 장소 후보 "+fmt(venueRows.length)+" · 장소 연결 "+fmt(linkedVenueCount)+" / "+fmt(periodSchedules.length)+" · 지도 대상 일정 "+fmt(mapEligibleScheduleCount)+" · 장소 미연결 "+fmt(missingVenueCount);
   $("venue-map-total").textContent="장소 "+fmt(inRange.length)+" · 일정 "+fmt(scheduleCount);
   if(!venueGeo||!window.L)return;
   if(venueMap){venueMap.remove();venueMap=null;}
