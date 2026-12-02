@@ -997,3 +997,14 @@ and(
 - 기능 브랜치 PR은 CI 성공 상태에서 main 반영 대기.
 - main 반영 후 GitHub Pages 배포 성공을 확인하고, 실제 브라우저 화면은 사용자 브라우저 검수로 보완한다.
 - 현재 지도 실제 렌더링, 전국 도식 좌표의 시각적 오차, 모바일 기기 검수는 브라우저 실기기 확인이 남아 있음.
+
+
+### Merge 및 GitHub Pages 반영 결과
+- PR #19 `Improve venue map transparency and sync data-loss guards`를 CI 성공 후 squash merge.
+- PR: https://github.com/neulbo00/K-CULT-in-JAPAN/pull/19
+- Merge commit: `15d3aad31dff660b607187478650891931d1f9c8`.
+- PR CI run `46889371490` 성공: Python 구문, 공개 데이터 검증, 동기화 급감 방지 회귀 테스트, 프런트엔드 JavaScript/DOM 정적 검사를 모두 통과.
+- GitHub Pages deployment run `46889438046`의 build, report-build-status, deploy 작업 모두 success.
+- 공개 URL: https://neulbo00.github.io/K-CULT-in-JAPAN/
+- Pages 배포 파이프라인은 성공했으나, 브라우저 렌더링을 제공하는 외부 미리보기 도구가 해당 URL을 열지 못해 지도 실제 시각화·모바일 화면을 직접 확인하지 못했다. 사용자 브라우저에서의 마지막 실화면 검수는 별도 필요.
+- 이번 반영은 지도 커버리지 표시와 동기화 데이터 급감 방지 코드 및 검증 문서만 변경했다. Notion 원본 데이터와 data.js / schedule_data.js / venue_data.js는 수정하지 않았고 Notion 재동기화도 하지 않았다.
