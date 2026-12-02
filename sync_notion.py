@@ -98,12 +98,27 @@ def read_payload(path,prefix):
     try: return json.loads(target.read_text(encoding="utf-8").split("=",1)[1].rsplit(";",1)[0])
     except Exception: return None
 
+def guard_against_sharp_drop(label, current_count, previous_count, ratio, allow_large_drop=False):
+    """Stop accidental bulk data loss relative to the last generated snapshot."""
+    if allow_large_drop or previous_count is None or previous_count <= 0:
+        return
+    if current_count < previous_count * ratio:
+        raise RuntimeError(
+            "Safety stop: " + label + " dropped from " + str(previous_count) +
+            " to " + str(current_count) + " (minimum retained ratio " +
+            str(round(ratio * 100)) + "%). Review the source data; set "
+            "SYNC_ALLOW_LARGE_DROP=1 only for an intentional, reviewed reduction."
+        )
+
 def main():
     load_env()
     token=next((os.getenv(k) for k in ("NOTION_API_KEY","NOTION_TOKEN","NOTION_API_TOKEN") if os.getenv(k)),None)
     if not token: raise RuntimeError(".env에 NOTION_API_KEY 또는 NOTION_TOKEN이 필요합니다.")
 
     generated=datetime.now().astimezone().date().isoformat()
+    event_old=read_payload("data.js","window.KDATA")
+    schedule_old=read_payload("schedule_data.js","window.KSCHEDULES")
+    venue_old=read_payload("venue_data.js","window.KVENUES")
     events=[]
     for page in fetch(token,DB):
         if page.get("archived") or page.get("in_trash"): continue
@@ -121,6 +136,11 @@ def main():
         events.append(item)
     minimum=int(os.getenv("SYNC_MIN_RECORDS","250"))
     if len(events)<minimum: raise RuntimeError("Safety stop: "+str(len(events))+" event records; minimum "+str(minimum))
+    ratio=float(os.getenv("SYNC_MIN_COUNT_RATIO","0.75"))
+    if not 0 < ratio <= 1:
+        raise RuntimeError("SYNC_MIN_COUNT_RATIO must be greater than 0 and at most 1.")
+    allow_large_drop=os.getenv("SYNC_ALLOW_LARGE_DROP","").strip().lower() in ("1","true","yes")
+    guard_against_sharp_drop("event master records",len(events),len(event_old.get("events",[])) if event_old else None,ratio,allow_large_drop)
     events.sort(key=lambda x:(x["start"] or "9999-99-99",x["name"]))
     event_payload={"generatedAt":generated,"total":len(events),"events":events}
     event_output="window.KDATA="+json.dumps(event_payload,ensure_ascii=False,separators=(",",":"))+";\n"
@@ -186,6 +206,7 @@ def main():
     min_schedules=int(os.getenv("SYNC_MIN_SCHEDULES","100"))
     if len(schedules)<min_schedules:
         raise RuntimeError("Safety stop: "+str(len(schedules))+" public schedule records; minimum "+str(min_schedules))
+    guard_against_sharp_drop("public schedules",len(schedules),len(schedule_old.get("schedules",[])) if schedule_old else None,ratio,allow_large_drop)
     schedules.sort(key=lambda x:(x["date"],x["time"],x["name"]))
     schedule_payload={"generatedAt":generated,"source":"Notion 일본 한류 공연 일정 / 노출대상=true","total":len(schedules),"schedules":schedules}
     schedule_output="window.KSCHEDULES="+json.dumps(schedule_payload,ensure_ascii=False,separators=(",",":"))+";\n"
@@ -248,6 +269,7 @@ def main():
     minimum_venues=int(os.getenv("SYNC_MIN_VENUES","100"))
     if len(venues)<minimum_venues:
         raise RuntimeError("Safety stop: "+str(len(venues))+" venue master records; minimum "+str(minimum_venues))
+    guard_against_sharp_drop("venue master records",len(venues),len(venue_old.get("venues",[])) if venue_old else None,ratio,allow_large_drop)
     venue_ids=unique_page_ids(venues,"Venue")
     schedule_by_key={notion_page_key(x["pageUrl"]):x for x in schedules}
     venue_relation_errors=[]
@@ -261,6 +283,9 @@ def main():
     if venue_relation_errors:
         raise RuntimeError("Venue ↔ schedule Relation mismatch: "+", ".join(venue_relation_errors[:5]))
     missing_venue_relations=[x for x in schedules if not x.get("venueUrl")]
+    previous_linked_venues=sum(1 for x in (schedule_old or {}).get("schedules",[]) if x.get("venueUrl"))
+    current_linked_venues=len(schedules)-len(missing_venue_relations)
+    guard_against_sharp_drop("schedules linked to venue masters",current_linked_venues,previous_linked_venues if schedule_old else None,ratio,allow_large_drop)
     orphan_venue_relations=[x for x in schedules if x.get("venueUrl") and notion_page_key(x["venueUrl"]) not in venue_ids]
     if orphan_venue_relations:
         raise RuntimeError("Public schedules contain "+str(len(orphan_venue_relations))+" venue Relation(s) that do not resolve to an exported venue master.")
@@ -279,9 +304,6 @@ def main():
     if missing_relations:
         print("WARNING:",missing_relations,"public schedule(s) have no event Relation; standalone schedule records will remain public.")
 
-    event_old=read_payload("data.js","window.KDATA")
-    schedule_old=read_payload("schedule_data.js","window.KSCHEDULES")
-    venue_old=read_payload("venue_data.js","window.KVENUES")
     event_changed=not event_old or event_old.get("events")!=events
     schedule_changed=not schedule_old or schedule_old.get("schedules")!=schedules
     venue_changed=not venue_old or venue_old.get("venues")!=venues
