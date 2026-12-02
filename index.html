@@ -223,7 +223,7 @@ body{
  </section>
 
  <section id="regions">
-  <div class="section-head"><div><div class="kicker">04 / Japan Venue Map</div><h2>일본 한류 개최 장소 분포</h2><p id="venue-map-caption">검증 완료된 실제 시설 좌표만 표시 · 선택 기간의 고유 이벤트 수로 점 크기 계산</p></div><div class="kicker" id="venue-coverage">VENUE DATA / LOADING</div></div>
+  <div class="section-head"><div><div class="kicker">04 / Japan Venue Map</div><h2>일본 한류 개최 장소 분포</h2><p id="venue-map-caption">검증 완료된 실제 시설 좌표만 표시 · 점 크기는 고유 이벤트 수, 색상은 공연 회차 수</p></div><div class="kicker" id="venue-coverage">VENUE DATA / LOADING</div></div>
   <div class="region-map-layout">
    <div class="region-map-card">
     <div class="region-map-meta"><span>전국 개요 / 지역 상세 · 장소 위치 중심</span><strong id="venue-map-total">--</strong></div>
@@ -232,8 +232,8 @@ body{
      <select id="venue-region-select" aria-label="상세 지도 권역" disabled><option value="関東">関東</option><option value="関西">関西</option><option value="中部">中部</option><option value="北海道">北海道</option><option value="東北">東北</option><option value="中国">中国</option><option value="四国">四国</option><option value="九州・沖縄">九州・沖縄</option></select>
     </div>
     <div id="venue-map-canvas" role="group" aria-label="일본의 검증된 한류 개최 장소 지도"></div>
-    <div class="region-legend"><span><i style="background:#6e9fc8;border-radius:50%"></i>실제 개최 장소</span><span>점 크기: 선택 기간의 고유 이벤트 수</span></div>
-    <p class="region-footnote">미확정 장소, 주소·좌표 미검증 장소는 지도에서 제외합니다. 같은 이벤트의 여러 회차는 한 장소에서 한 번만 계산하며, 취소 일정은 제외합니다. 전국 개요도는 방송사 일기예보형 도식 지도로 표시하고, 지역 상세는 실제 위경도 기준입니다. 상시 숫자 라벨은 표시하지 않습니다.</p>
+    <div class="region-legend"><span>점 크기: 고유 이벤트 수</span><span><i style="background:#70a9d6;border-radius:50%"></i>1회</span><span><i style="background:#55b9a4;border-radius:50%"></i>2~3회</span><span><i style="background:#e2b65c;border-radius:50%"></i>4~6회</span><span><i style="background:#e98565;border-radius:50%"></i>7~10회</span><span><i style="background:#d96b91;border-radius:50%"></i>11회 이상</span></div>
+    <p class="region-footnote">미확정 장소, 주소·좌표 미검증 장소는 지도에서 제외합니다. 점 크기는 고유 이벤트 수, 점 색상은 선택 기간의 개별 공연 회차 수(일정 레코드 기준)를 나타냅니다. 같은 이벤트라도 여러 회차가 있으면 색상 집계에는 각각 포함하며, 취소 일정은 제외합니다. 전국 개요도는 방송사 일기예보형 도식 지도로 표시하고, 지역 상세는 실제 위경도 기준입니다. 상시 숫자 라벨은 표시하지 않습니다.</p>
    </div>
    <div class="region-detail-card">
     <h3 id="venue-selected-title">장소를 선택해 주세요</h3>
@@ -505,6 +505,20 @@ body{
  function venueUnlinkedEventCount(venue){
   return venueSchedules(venue).filter(function(x){return !notionPageKey(x.eventUrl);}).length;
  }
+ function venueSessionColor(count){
+  if(count>=11)return "#d96b91";
+  if(count>=7)return "#e98565";
+  if(count>=4)return "#e2b65c";
+  if(count>=2)return "#55b9a4";
+  return "#70a9d6";
+ }
+ function venueSessionBand(count){
+  if(count>=11)return "11회 이상";
+  if(count>=7)return "7~10회";
+  if(count>=4)return "4~6회";
+  if(count>=2)return "2~3회";
+  return "1회";
+ }
  function transformNationalPoint(lat,lng,code){
   if(code==="01"||(lat>41&&lng>139)){
    var cx=142.8,cy=43.5;
@@ -543,7 +557,7 @@ body{
   if(!venue){title.textContent="장소를 선택해 주세요";note.textContent=venueRows.length?"검증 완료 좌표가 있는 장소만 지도에 표시합니다. 현재 지도 공개 점은 없습니다.":"venue_data.js가 아직 생성되지 않았습니다. Windows 로컬 동기화 후 좌표 검증이 완료된 장소부터 지도에 나타납니다.";return;}
   var rows=venueSchedules(venue);
   title.textContent=venue.name;
-  note.textContent=[venue.address,venue.region,venue.type].filter(Boolean).join(" · ")+" · 고유 이벤트 "+fmt(distinctVenueEvents(venue))+"건(Relation 연결 기준) · 개별 일정 "+fmt(rows.length)+"건 · 이벤트 연결 미확인 "+fmt(venueUnlinkedEventCount(venue))+"건";
+  note.textContent=[venue.address,venue.region,venue.type].filter(Boolean).join(" · ")+" · 고유 이벤트 "+fmt(distinctVenueEvents(venue))+"건(Relation 연결 기준) · 공연 회차 "+fmt(rows.length)+"회 · 색상 구간 "+venueSessionBand(rows.length)+" · 이벤트 연결 미확인 "+fmt(venueUnlinkedEventCount(venue))+"건";
   if(!rows.length){var empty=document.createElement("div");empty.className="empty";empty.textContent="선택 기간에 연결된 공개 일정이 없습니다.";list.appendChild(empty);return;}
   rows.sort(function(a,b){return a.date.localeCompare(b.date)||String(a.time||"").localeCompare(String(b.time||""));});
   rows.forEach(function(x){
@@ -587,9 +601,10 @@ body{
   venueMarkers=[];
   inRange.forEach(function(v){
    var p=mode==="national"?transformNationalPoint(v.lat,v.lng):{lat:v.lat,lng:v.lng};
-   var count=distinctVenueEvents(v),radius=Math.min(11,2.8+Math.sqrt(count)*1.45);
-   var marker=L.circleMarker([p.lat,p.lng],{radius:radius,color:"#c3e0f5",weight:1.4,fillColor:"#6e9fc8",fillOpacity:.88});
-   marker.bindTooltip(v.name,{direction:"top",opacity:.96});
+   var count=distinctVenueEvents(v),sessions=venueSchedules(v).length,radius=Math.min(11,2.8+Math.sqrt(count)*1.45);
+   var markerColor=venueSessionColor(sessions);
+   var marker=L.circleMarker([p.lat,p.lng],{radius:radius,color:markerColor,weight:1.5,fillColor:markerColor,fillOpacity:.9});
+   marker.bindTooltip(v.name+" · 공연 "+fmt(sessions)+"회",{direction:"top",opacity:.96});
    marker.on("click",function(){renderVenueSelection(v);});
    marker.addTo(venueMap);venueMarkers.push(marker);
   });
