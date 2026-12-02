@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from sync_notion import validate_staged_paths, should_publish
+from sync_notion import validate_staged_paths, should_publish, guard_against_sharp_drop
 
 ALLOWED = ["data.js", "schedule_data.js", "venue_data.js"]
 
@@ -28,4 +28,16 @@ assert should_publish(False, True) is True  # pending generated file from earlie
 assert should_publish(True, False) is True   # fresh Notion content change
 assert should_publish(False, False) is False # genuinely unchanged
 expect_error(["venue_data.js", "README.md"], ALLOWED, "README.md")
-print("Sync tests passed: partial staging, unrelated-path safety, and pending generated-file publication.")
+
+guard_against_sharp_drop("schedules", 900, 1000, 0.75)
+guard_against_sharp_drop("schedules", 750, 1000, 0.75)
+try:
+    guard_against_sharp_drop("schedules", 749, 1000, 0.75)
+except RuntimeError as exc:
+    assert "dropped from 1000 to 749" in str(exc)
+else:
+    raise AssertionError("Expected sharp dataset drop to be blocked")
+guard_against_sharp_drop("schedules", 100, 1000, 0.75, allow_large_drop=True)
+guard_against_sharp_drop("first sync", 10, None, 0.75)
+
+print("Sync tests passed: staging safety, publication decisions, and sharp dataset-drop protection.")
