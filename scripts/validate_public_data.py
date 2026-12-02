@@ -98,6 +98,8 @@ def main():
                     raise ValueError(f"venue {venue['name']}: mapVisible requires numeric coordinates")
                 if not (-90 <= venue["lat"] <= 90 and -180 <= venue["lng"] <= 180):
                     raise ValueError(f"venue {venue['name']}: coordinates are out of range")
+                if not venue.get("scheduleUrls"):
+                    raise ValueError(f"venue {venue['name']}: mapVisible requires at least one public schedule Relation")
             for schedule_url in venue.get("scheduleUrls", []):
                 if page_key(schedule_url) not in schedule_ids:
                     raise ValueError(f"venue {venue['name']}: Relation points to a schedule outside the public export")

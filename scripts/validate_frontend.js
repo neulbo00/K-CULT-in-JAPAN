@@ -26,8 +26,11 @@ if (!html.includes("function initVenueMap()") ||
   throw new Error("Venue map initialization or national schematic transforms are missing");
 }
 if (!html.includes("고유 이벤트 수") || !html.includes('verification==="검증 완료"') ||
-    !html.includes("v.mapVisible===true")) {
-  throw new Error("Venue map eligibility or unique-event marker sizing is missing");
+    !html.includes("v.mapVisible===true") ||
+    !html.includes("function venueUnlinkedEventCount(venue)") ||
+    !html.includes("이벤트 연결 미확인") ||
+    !html.includes("지도 대상 일정")) {
+  throw new Error("Venue map eligibility, relation transparency or unique-event marker sizing is missing");
 }
 if (!html.includes("var inRange=regionRows.filter(function(v){return venueSchedules(v).length>0;});") ||
     !html.includes("선택 기간에 공개 일정이 있는 장소가 없습니다.")) {
